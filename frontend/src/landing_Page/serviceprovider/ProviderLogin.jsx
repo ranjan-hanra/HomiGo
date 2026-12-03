@@ -34,7 +34,7 @@ const ProviderLogin = () => {
             setLoading(true);
 
             const response = await axios.post(
-                "http://localhost:3002/api/provider/login",
+                `${import.meta.env.VITE_API_URL}/api/provider/login`,
                 formData,
                 {
                     withCredentials: true

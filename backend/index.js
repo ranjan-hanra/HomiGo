@@ -14,11 +14,20 @@ const providerDashboardRoutes =
 const providerBookingRoutes = require("./Routes/ProviderBookingRoutes");
 const providerAvailabilityRoutes = require("./Routes/ProviderAvailabilityRoutes");
 
+
 const verifyToken = require("./Middlewares/AuthMiddlewares");
 
 const { ServicesModel } = require('./model/ServicesModel')
 const { BookingModel } = require('./model/BookingMdel')
 const ProviderModel = require("./model/ProviderModel");
+
+const {
+    generateOTP,
+    hashOTP,
+    calculateOtpExpiry,
+    encryptOTP,
+    decryptOTP
+} = require("./util/otp");
 
 const PORT = process.env.PORT || 3002
 const uri = process.env.MONGO_URI;
@@ -213,31 +222,71 @@ app.get('/allservices', async (req, res) => {
     res.json(allServices);
 });
 
+
+
 app.post("/newbooking", verifyToken, async (req, res) => {
     try {
-        // Find an available and verified provider
-        const provider = await ProviderModel.findOne({
-            isAvailable: true,
-            isVerified: true
-        });
+        // 1. Fetch the actual service from MongoDB
+        const service = await ServicesModel.findById(req.body.service);
 
-        if (!provider) {
-            return res.status(400).json({
+        if (!service) {
+            return res.status(404).json({
                 success: false,
-                message: "No provider is currently available"
+                message: "Selected service not found"
             });
         }
 
+        // 2. Get and normalize the service category
+        const normalizeCategory = (category) =>
+            String(category || "").trim().toLowerCase();
+
+        const serviceCategory = normalizeCategory(service.category);
+
+        if (!serviceCategory) {
+            return res.status(400).json({
+                success: false,
+                message: "This service does not have a valid category"
+            });
+        }
+
+        // 3. Find verified and available providers
+        const availableProviders = await ProviderModel.find({
+            isAvailable: true,
+            isVerified: true
+        }).select("_id name categories");
+
+        // 4. Filter providers by matching category
+        const eligibleProviders = availableProviders.filter((provider) => {
+            return Array.isArray(provider.categories) &&
+                provider.categories.some((category) =>
+                    normalizeCategory(category) === serviceCategory
+                );
+        });
+
+        // 5. Select an eligible provider
+        const provider = eligibleProviders.length > 0
+            ? eligibleProviders[0]
+            : null;
+
+        // 6. Generate Start Service OTP
+        const startOTP = generateOTP();
+
+        // OTP expiry = booking date/time + 4 hours
+        const otpExpiry = calculateOtpExpiry(
+            req.body.bookingDate,
+            req.body.bookingTime
+        );
+
+        // 7. Create booking
         const newBooking = new BookingModel({
             user: req.userId,
 
-            service: req.body.service,
+            service: service._id,
+            provider: provider ? provider._id : null,
 
-            // IMPORTANT:
-            // BookingSchema uses "provider", not "professional"
-            provider: provider._id || null,
+            // Use service name from database
+            serviceName: service.name,
 
-            serviceName: req.body.serviceName,
             bookingTime: req.body.bookingTime,
             bookingDate: req.body.bookingDate,
 
@@ -248,29 +297,67 @@ app.post("/newbooking", verifyToken, async (req, res) => {
             phoneNo: req.body.phoneNo,
             address: req.body.address,
 
-            status: "accepted",
+            // Booking lifecycle status
+            status: provider ? "accepted" : "pending",
+
+            // Provider assignment status
+            assignmentStatus: provider ? "assigned" : "unassigned",
 
             paymentStatus: req.body.paymentStatus || "pending",
+
+            // Start OTP security fields
+            startOtpHash: hashOTP(startOTP),
+            startOtpEncrypted: encryptOTP(startOTP),
+            startOtpExpiresAt: otpExpiry,
+            startOtpVerified: false,
+
+            // Completion OTP initially unavailable
+            completionOtpHash: null,
+            completionOtpEncrypted: null,
+            completionOtpExpiresAt: null,
+            completionOtpVerified: false
         });
 
         await newBooking.save();
 
-        res.status(201).json({
+        // 8. Prepare a safe booking response
+        const bookingResponse = newBooking.toObject();
+
+        delete bookingResponse.startOtpHash;
+        delete bookingResponse.startOtpEncrypted;
+        delete bookingResponse.startOtpExpiresAt;
+
+        delete bookingResponse.completionOtpHash;
+        delete bookingResponse.completionOtpEncrypted;
+        delete bookingResponse.completionOtpExpiresAt;
+
+        // 9. Send response
+        return res.status(201).json({
             success: true,
-            message: "Booking saved and assigned to provider",
-            booking: newBooking
+
+            message: provider
+                ? "Booking created and assigned to an eligible provider"
+                : "Booking created successfully. We are looking for an eligible provider.",
+
+            booking: bookingResponse,
+
+            // Only provide OTP immediately when a provider is assigned
+            startOTP: provider ? startOTP : null
         });
 
     } catch (error) {
         console.error("Booking Error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Error saving booking",
             error: error.message
         });
     }
 });
+
+
+
 
 
 app.get("/mybookings", verifyToken, async (req, res) => {
@@ -281,10 +368,11 @@ app.get("/mybookings", verifyToken, async (req, res) => {
             .populate("service", "name")
             .sort({ createdAt: -1 });
 
-        // Add provider details manually
         const bookingsWithProvider = await Promise.all(
             bookings.map(async (booking) => {
+                const bookingData = booking.toObject();
 
+                // Fetch provider information
                 let provider = null;
 
                 if (booking.provider) {
@@ -293,19 +381,57 @@ app.get("/mybookings", verifyToken, async (req, res) => {
                     ).select("name phoneNo");
                 }
 
-                return {
-                    ...booking.toObject(),
-                    provider: provider
-                        ? {
-                              name: provider.name,
-                              phoneNo: provider.phoneNo
-                          }
-                        : null
-                };
+                bookingData.provider = provider
+                    ? {
+                        name: provider.name,
+                        phoneNo: provider.phoneNo
+                    }
+                    : null;
+
+                // ---------------------------------
+                // START SERVICE OTP
+                // ---------------------------------
+
+                const isStartOtpValid =
+                    booking.status === "accepted" &&
+                    booking.startOtpEncrypted &&
+                    booking.startOtpExpiresAt &&
+                    new Date(booking.startOtpExpiresAt) > new Date() &&
+                    !booking.startOtpVerified;
+
+                bookingData.startOTP = isStartOtpValid
+                    ? decryptOTP(booking.startOtpEncrypted)
+                    : null;
+
+                // ---------------------------------
+                // COMPLETION OTP
+                // ---------------------------------
+
+                const isCompletionOtpValid =
+                    booking.status === "in_progress" &&
+                    booking.completionOtpEncrypted &&
+                    booking.completionOtpExpiresAt &&
+                    new Date(booking.completionOtpExpiresAt) > new Date() &&
+                    !booking.completionOtpVerified;
+
+                bookingData.completionOTP = isCompletionOtpValid
+                    ? decryptOTP(booking.completionOtpEncrypted)
+                    : null;
+
+                // Never expose internal OTP fields
+                delete bookingData.startOtpHash;
+                delete bookingData.startOtpEncrypted;
+                delete bookingData.startOtpExpiresAt;
+
+                delete bookingData.completionOtpHash;
+                delete bookingData.completionOtpEncrypted;
+                delete bookingData.completionOtpExpiresAt;
+
+                return bookingData;
             })
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             bookings: bookingsWithProvider
         });
@@ -313,13 +439,14 @@ app.get("/mybookings", verifyToken, async (req, res) => {
     } catch (error) {
         console.error("Get My Bookings Error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to fetch bookings",
             error: error.message
         });
     }
 });
+
 
 
 app.post("/logout", (req, res) => {
@@ -357,7 +484,3 @@ app.use(
     providerAvailabilityRoutes
 );
 
-app.listen(PORT, () => {
-    console.log("app started")
-
-})

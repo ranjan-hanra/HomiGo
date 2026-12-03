@@ -1,12 +1,17 @@
-const {Schema} =require('mongoose');
+const { Schema } = require('mongoose');
 
 const ServicesSchema = new Schema({
-        name: String ,
-        category: String,
+        name: String,
+        category: {
+                type: String,
+                trim: true,
+                lowercase: true,
+                required: true
+        },
         price: Number,
         rating: Number,
         reviews: Number,
         image: String,
 })
 
-module.exports = {ServicesSchema}
+module.exports = { ServicesSchema }

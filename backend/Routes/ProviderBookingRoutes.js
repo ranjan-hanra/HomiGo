@@ -1,5 +1,4 @@
 const express = require("express");
-
 const router = express.Router();
 
 const providerAuthMiddleware = require("../Middlewares/ProviderAuthMiddleware");
@@ -8,9 +7,10 @@ const {
     getAvailableBookings,
     acceptBooking,
     getMyBookings,
-    updateBookingStatus
+    updateBookingStatus,
+    verifyStartOTP,
+    verifyCompletionOTP
 } = require("../Controllers/ProviderBookingController");
-
 
 // Available bookings
 router.get(
@@ -19,14 +19,12 @@ router.get(
     getAvailableBookings
 );
 
-
-// Accept booking
+// Accept booking / update billing
 router.put(
     "/:bookingId/accept",
     providerAuthMiddleware,
     acceptBooking
 );
-
 
 // Provider's bookings
 router.get(
@@ -35,13 +33,25 @@ router.get(
     getMyBookings
 );
 
+// Verify Start OTP
+router.put(
+    "/:bookingId/verify-start-otp",
+    providerAuthMiddleware,
+    verifyStartOTP
+);
 
-// Update booking status
+// Verify Completion OTP
+router.put(
+    "/:bookingId/verify-completion-otp",
+    providerAuthMiddleware,
+    verifyCompletionOTP
+);
+
+// Other status updates (currently cancellation only)
 router.put(
     "/:bookingId/status",
     providerAuthMiddleware,
     updateBookingStatus
 );
-
 
 module.exports = router;

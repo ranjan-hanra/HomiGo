@@ -17,7 +17,7 @@ const BookingSchema = new Schema(
 
     provider: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "provider",
+      ref: "Provider",
       default: null,
     },
 
@@ -51,6 +51,29 @@ const BookingSchema = new Schema(
       type: Number,
       required: true,
     },
+    assignmentStatus: {
+        type: String,
+        enum: [
+            "searching",
+            "offered",
+            "assigned",
+            "unassigned"
+        ],
+        default: "searching"
+    },
+    offeredProvider: {
+        type: Schema.Types.ObjectId,
+        ref: "Provider"
+    },
+
+    offerExpiresAt: Date,
+
+    rejectedProviders: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "Provider"
+        }
+    ],
 
     status: {
       type: String,
@@ -86,6 +109,42 @@ const BookingSchema = new Schema(
       type: String,
       required: true,
     },
+    startOtpHash: {
+      type: String,
+      default: null
+    },
+
+    startOtpExpiresAt: {
+      type: Date,
+      default: null
+    },
+
+    startOtpVerified: {
+      type: Boolean,
+      default: false
+    },
+    startOtpEncrypted: {
+      type: String,
+      default: null
+    },
+
+    completionOtpHash: {
+      type: String,
+      default: null
+    },
+    completionOtpEncrypted: {
+      type: String,
+      default: null
+    },
+    completionOtpExpiresAt: {
+      type: Date,
+      default: null
+    },
+
+    completionOtpVerified: {
+      type: Boolean,
+      default: false
+    }
   },
   { timestamps: true }
 );

@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
@@ -10,10 +11,17 @@ const menuItems = [
     { id: "overview", label: "Overview", icon: "▦" },
     { id: "current", label: "Current Booking", icon: "▣" },
     { id: "history", label: "Booking History", icon: "◷" },
+    { id: "categories", label: "My Services", icon: "⚙" },
     { id: "profile", label: "Profile", icon: "◉" },
 ];
 
-const CURRENT_STATUSES = ["pending", "accepted", "in_progress", "upcoming"];
+const CURRENT_STATUSES = [
+    "pending",
+    "accepted",
+    "in_progress",
+    "upcoming",
+];
+
 const HISTORY_STATUSES = ["completed", "cancelled"];
 
 function getBookingId(booking) {
@@ -60,18 +68,26 @@ function prettyStatus(value) {
         .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+function getProviderCategories(provider) {
+    if (!Array.isArray(provider?.categories)) return [];
+
+    return provider.categories
+        .filter((category) => typeof category === "string")
+        .map((category) => category.trim())
+        .filter(Boolean);
+}
+
 function StatusBadge({ status }) {
     const normalized = String(status || "pending").toLowerCase();
 
-    const className =
-        {
-            pending: "text-bg-secondary",
-            accepted: "text-bg-primary",
-            upcoming: "text-bg-warning",
-            in_progress: "text-bg-warning",
-            completed: "text-bg-success",
-            cancelled: "text-bg-danger",
-        }[normalized] || "text-bg-secondary";
+    const className = {
+        pending: "text-bg-secondary",
+        accepted: "text-bg-primary",
+        upcoming: "text-bg-warning",
+        in_progress: "text-bg-warning",
+        completed: "text-bg-success",
+        cancelled: "text-bg-danger",
+    }[normalized] || "text-bg-secondary";
 
     return (
         <span className={`badge ${className}`}>
@@ -83,13 +99,12 @@ function StatusBadge({ status }) {
 function PaymentBadge({ status }) {
     const normalized = String(status || "pending").toLowerCase();
 
-    const className =
-        {
-            paid: "text-bg-success",
-            pending: "text-bg-warning",
-            failed: "text-bg-danger",
-            refunded: "text-bg-info",
-        }[normalized] || "text-bg-secondary";
+    const className = {
+        paid: "text-bg-success",
+        pending: "text-bg-warning",
+        failed: "text-bg-danger",
+        refunded: "text-bg-info",
+    }[normalized] || "text-bg-secondary";
 
     return (
         <span className={`badge ${className}`}>
@@ -115,16 +130,132 @@ function Card({ title, action, children, className = "" }) {
             {(title || action) && (
                 <div className="card-header bg-white border-0 px-3 px-md-4 pt-3 pt-md-4">
                     <div className="d-flex justify-content-between align-items-center gap-2">
-                        {title && <h5 className="mb-0 fw-semibold">{title}</h5>}
+                        {title && (
+                            <h5 className="mb-0 fw-semibold">{title}</h5>
+                        )}
                         {action}
                     </div>
                 </div>
             )}
 
-            <div className="card-body px-3 px-md-4">{children}</div>
+            <div className="card-body px-3 px-md-4">
+                {children}
+            </div>
         </div>
     );
 }
+
+/* ========================= MY SERVICES ========================= */
+
+function ProviderCategories({ categories = [] }) {
+    const assignedCategories = Array.isArray(categories)
+        ? categories.filter(
+            (category) =>
+                typeof category === "string" && category.trim()
+        )
+        : [];
+
+    return (
+        <div className="container-fluid px-3 px-md-4 py-4">
+            <div className="mb-4">
+                <small className="text-success fw-semibold">
+                    YOUR EXPERTISE
+                </small>
+
+                <h1 className="h3 fw-bold mt-1 mb-1">
+                    My Services
+                </h1>
+
+                <p className="text-muted mb-0">
+                    These are the service categories assigned to your account.
+                </p>
+            </div>
+
+            <Card
+                title="Assigned Categories"
+                action={
+                    <span className="badge text-bg-success">
+                        {assignedCategories.length}{" "}
+                        {assignedCategories.length === 1
+                            ? "Category"
+                            : "Categories"}
+                    </span>
+                }
+            >
+                {assignedCategories.length === 0 ? (
+                    <div className="text-center py-5">
+                        <div
+                            className="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3"
+                            style={{
+                                width: 70,
+                                height: 70,
+                                fontSize: 30,
+                            }}
+                        >
+                            ⚙
+                        </div>
+
+                        <h5 className="fw-semibold">
+                            No categories assigned yet
+                        </h5>
+
+                        <p className="text-muted mb-0">
+                            Your service categories will appear here once
+                            they have been assigned to your provider account.
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <p className="text-muted small mb-3">
+                            You are eligible to receive bookings for the
+                            following categories.
+                        </p>
+
+                        <div className="row g-3">
+                            {assignedCategories.map((category, index) => (
+                                <div
+                                    className="col-12 col-sm-6 col-lg-4"
+                                    key={`${category}-${index}`}
+                                >
+                                    <div className="border rounded-3 p-3 h-100 d-flex align-items-center gap-3">
+                                        <div
+                                            className="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0"
+                                            style={{
+                                                width: 45,
+                                                height: 45,
+                                                fontSize: 20,
+                                            }}
+                                        >
+                                            ✓
+                                        </div>
+
+                                        <div className="min-w-0">
+                                            <div className="fw-semibold text-break">
+                                                {category}
+                                            </div>
+
+                                            <small className="text-muted">
+                                                Assigned service
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                )}
+            </Card>
+
+            <div className="alert alert-info mt-4 mb-0">
+                <strong>Note:</strong> Your assigned categories are managed
+                by HomiGo administration. Contact the administrator if you
+                need to add or change a category.
+            </div>
+        </div>
+    );
+}
+
+/* ========================= SIDEBAR ========================= */
 
 function Sidebar({
     providerName,
@@ -159,6 +290,7 @@ function Sidebar({
 
                     <div className="d-flex align-items-center gap-2 px-2 mb-4">
                         <Avatar name={providerName} />
+
                         <div className="min-w-0">
                             <div className="fw-semibold text-truncate">
                                 {providerName}
@@ -245,6 +377,8 @@ function Sidebar({
     );
 }
 
+/* ========================= TOPBAR ========================= */
+
 function Topbar({
     providerName,
     availability,
@@ -292,7 +426,9 @@ function Topbar({
                                         : "text-bg-secondary"
                                 }`}
                             >
-                                {availability ? "Available" : "Not Available"}
+                                {availability
+                                    ? "Available"
+                                    : "Not Available"}
                             </span>
                         </button>
 
@@ -317,7 +453,10 @@ function Topbar({
                             {notificationOpen && (
                                 <div
                                     className="position-absolute end-0 mt-2 bg-white border rounded-3 shadow p-3"
-                                    style={{ width: 300, zIndex: 1100 }}
+                                    style={{
+                                        width: 300,
+                                        zIndex: 1100,
+                                    }}
                                 >
                                     <div className="fw-semibold">
                                         Notifications
@@ -332,13 +471,10 @@ function Topbar({
                                     ) : (
                                         <>
                                             <small className="text-muted d-block mb-2">
-                                                You have{" "}
-                                                {currentBookings.length} current
-                                                booking
+                                                You have {currentBookings.length} current booking
                                                 {currentBookings.length > 1
                                                     ? "s"
-                                                    : ""}
-                                                .
+                                                    : ""}.
                                             </small>
 
                                             {currentBookings
@@ -346,27 +482,19 @@ function Topbar({
                                                 .map((booking) => (
                                                     <button
                                                         type="button"
-                                                        key={getBookingId(
-                                                            booking
-                                                        )}
+                                                        key={getBookingId(booking)}
                                                         className="border rounded-2 p-2 mb-2 w-100 text-start bg-white"
                                                         onClick={() => {
-                                                            setNotificationOpen(
-                                                                false
-                                                            );
+                                                            setNotificationOpen(false);
                                                             goTo("current");
                                                         }}
                                                     >
                                                         <div className="fw-semibold small">
-                                                            {getService(
-                                                                booking
-                                                            )}
+                                                            {getService(booking)}
                                                         </div>
 
                                                         <div className="small text-muted">
-                                                            {getCustomer(
-                                                                booking
-                                                            )}
+                                                            {getCustomer(booking)}
                                                         </div>
                                                     </button>
                                                 ))}
@@ -383,7 +511,9 @@ function Topbar({
                                 <div className="small fw-semibold">
                                     {providerName}
                                 </div>
-                                <small className="text-muted">Provider</small>
+                                <small className="text-muted">
+                                    Provider
+                                </small>
                             </div>
                         </div>
                     </div>
@@ -393,7 +523,15 @@ function Topbar({
     );
 }
 
-function Overview({ providerName, dashboard, currentBookings, goTo }) {
+/* ========================= OVERVIEW ========================= */
+
+function Overview({
+    providerName,
+    dashboard,
+    currentBookings,
+    goTo,
+    categories,
+}) {
     const stats = dashboard?.stats || {};
     const recentBookings = dashboard?.recentBookings || [];
 
@@ -454,16 +592,63 @@ function Overview({ providerName, dashboard, currentBookings, goTo }) {
                     >
                         <div className="card border-0 shadow-sm h-100">
                             <div className="card-body p-3 p-md-4">
-                                <small className="text-muted">{label}</small>
+                                <small className="text-muted">
+                                    {label}
+                                </small>
                                 <div className="h3 fw-bold mb-1 mt-1">
                                     {value}
                                 </div>
-                                <small className="text-success">{sub}</small>
+                                <small className="text-success">
+                                    {sub}
+                                </small>
                             </div>
                         </div>
                     </div>
                 ))}
             </div>
+
+            {/* ASSIGNED CATEGORIES SUMMARY */}
+
+            <Card
+                title="My Service Categories"
+                action={
+                    <button
+                        type="button"
+                        className="btn btn-sm btn-outline-success"
+                        onClick={() => goTo("categories")}
+                    >
+                        View All
+                    </button>
+                }
+                className="mb-4"
+            >
+                {categories.length === 0 ? (
+                    <p className="text-muted mb-0">
+                        No service categories have been assigned to you yet.
+                    </p>
+                ) : (
+                    <div className="d-flex flex-wrap gap-2">
+                        {categories.slice(0, 6).map((category, index) => (
+                            <span
+                                key={`${category}-${index}`}
+                                className="badge rounded-pill text-bg-success px-3 py-2"
+                            >
+                                {category}
+                            </span>
+                        ))}
+
+                        {categories.length > 6 && (
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-link text-success text-decoration-none"
+                                onClick={() => goTo("categories")}
+                            >
+                                +{categories.length - 6} more
+                            </button>
+                        )}
+                    </div>
+                )}
+            </Card>
 
             <div className="row g-3">
                 <div className="col-12 col-xl-7">
@@ -487,17 +672,13 @@ function Overview({ providerName, dashboard, currentBookings, goTo }) {
 
                                         <small className="text-muted">
                                             {getCustomer(booking)} ·{" "}
-                                            {formatDate(
-                                                booking.bookingDate
-                                            )}
+                                            {formatDate(booking.bookingDate)}
                                         </small>
                                     </div>
 
                                     <div className="text-end">
                                         <div className="fw-semibold">
-                                            {formatMoney(
-                                                getAmount(booking)
-                                            )}
+                                            {formatMoney(getAmount(booking))}
                                         </div>
                                         <StatusBadge status={booking.status} />
                                     </div>
@@ -557,9 +738,7 @@ function Overview({ providerName, dashboard, currentBookings, goTo }) {
 
                                     <div className="text-end">
                                         <div className="small fw-semibold">
-                                            {formatMoney(
-                                                getAmount(booking)
-                                            )}
+                                            {formatMoney(getAmount(booking))}
                                         </div>
 
                                         <StatusBadge status={booking.status} />
@@ -574,10 +753,13 @@ function Overview({ providerName, dashboard, currentBookings, goTo }) {
     );
 }
 
+/* ========================= CURRENT BOOKING CARD ========================= */
+
 function CurrentBookingCard({
     booking,
     onSaveBilling,
     onStatusChange,
+    onVerifyOTP,
     saving,
 }) {
     const [amount, setAmount] = useState(String(getAmount(booking)));
@@ -585,10 +767,18 @@ function CurrentBookingCard({
         getPaymentStatus(booking)
     );
 
+    const [otpAction, setOtpAction] = useState("");
+    const [otp, setOtp] = useState("");
+
     useEffect(() => {
         setAmount(String(getAmount(booking)));
         setPaymentStatus(getPaymentStatus(booking));
-    }, [booking]);
+    }, [
+        getBookingId(booking),
+        booking.totalAmount,
+        booking.amount,
+        booking.paymentStatus,
+    ]);
 
     const handleSave = () => {
         const numericAmount = Number(amount);
@@ -603,6 +793,24 @@ function CurrentBookingCard({
             numericAmount,
             paymentStatus
         );
+    };
+
+    const handleVerifyOTP = async () => {
+        if (!/^\d{6}$/.test(otp)) {
+            window.alert("Please enter a valid 6-digit OTP.");
+            return;
+        }
+
+        const verified = await onVerifyOTP(
+            getBookingId(booking),
+            otpAction,
+            otp
+        );
+
+        if (verified) {
+            setOtp("");
+            setOtpAction("");
+        }
     };
 
     return (
@@ -633,7 +841,9 @@ function CurrentBookingCard({
 
                 <div className="row g-3">
                     <div className="col-12 col-md-6">
-                        <div className="small text-muted">Customer</div>
+                        <div className="small text-muted">
+                            Customer
+                        </div>
 
                         <div className="fw-semibold">
                             {getCustomer(booking)}
@@ -658,13 +868,17 @@ function CurrentBookingCard({
                     </div>
 
                     <div className="col-12">
-                        <div className="small text-muted">Address</div>
+                        <div className="small text-muted">
+                            Address
+                        </div>
 
                         <div className="fw-semibold text-break">
                             {booking.address || "—"}
                         </div>
                     </div>
                 </div>
+
+                {/* BILLING */}
 
                 <div className="row g-3 mt-1">
                     <div className="col-12 col-md-6">
@@ -709,13 +923,79 @@ function CurrentBookingCard({
                         <small className="text-muted">
                             Saved:{" "}
                             <strong>
-                                {prettyStatus(
-                                    getPaymentStatus(booking)
-                                )}
+                                {prettyStatus(getPaymentStatus(booking))}
                             </strong>
                         </small>
                     </div>
                 </div>
+
+                {/* OTP VERIFICATION */}
+
+                {otpAction && (
+                    <div className="border rounded-3 p-3 mt-4 bg-light">
+                        <h6 className="fw-bold mb-2">
+                            {otpAction === "start"
+                                ? "Verify Start OTP"
+                                : "Verify Completion OTP"}
+                        </h6>
+
+                        <p className="small text-muted mb-3">
+                            {otpAction === "start"
+                                ? "Ask the customer for their Start OTP before beginning the service."
+                                : "Ask the customer for their Completion OTP to finish the service."}
+                        </p>
+
+                        <div className="row g-2 align-items-end">
+                            <div className="col-12 col-md-7">
+                                <label className="form-label fw-semibold">
+                                    Enter 6-digit OTP
+                                </label>
+
+                                <input
+                                    type="text"
+                                    className="form-control text-center fw-bold"
+                                    placeholder="Enter OTP"
+                                    value={otp}
+                                    maxLength={6}
+                                    inputMode="numeric"
+                                    autoComplete="one-time-code"
+                                    onChange={(event) =>
+                                        setOtp(
+                                            event.target.value
+                                                .replace(/\D/g, "")
+                                                .slice(0, 6)
+                                        )
+                                    }
+                                />
+                            </div>
+
+                            <div className="col-12 col-md-5 d-flex gap-2">
+                                <button
+                                    type="button"
+                                    className="btn btn-success flex-grow-1"
+                                    disabled={saving || otp.length !== 6}
+                                    onClick={handleVerifyOTP}
+                                >
+                                    {saving ? "Verifying..." : "Verify OTP"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary"
+                                    disabled={saving}
+                                    onClick={() => {
+                                        setOtpAction("");
+                                        setOtp("");
+                                    }}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* ACTION BUTTONS */}
 
                 <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap mt-4">
                     <div>
@@ -729,41 +1009,35 @@ function CurrentBookingCard({
                     </div>
 
                     <div className="d-flex gap-2 flex-wrap">
-                        {booking.status === "accepted" && (
+                        {booking.status === "accepted" && !otpAction && (
                             <button
                                 type="button"
                                 className="btn btn-success"
                                 disabled={saving}
-                                onClick={() =>
-                                    onStatusChange(
-                                        getBookingId(booking),
-                                        "in_progress"
-                                    )
-                                }
+                                onClick={() => {
+                                    setOtpAction("start");
+                                    setOtp("");
+                                }}
                             >
                                 Start Service
                             </button>
                         )}
 
-                        {booking.status === "in_progress" && (
+                        {booking.status === "in_progress" && !otpAction && (
                             <button
                                 type="button"
                                 className="btn btn-success"
                                 disabled={saving}
-                                onClick={() =>
-                                    onStatusChange(
-                                        getBookingId(booking),
-                                        "completed"
-                                    )
-                                }
+                                onClick={() => {
+                                    setOtpAction("completion");
+                                    setOtp("");
+                                }}
                             >
                                 Mark Completed
                             </button>
                         )}
 
-                        {!["completed", "cancelled"].includes(
-                            booking.status
-                        ) && (
+                        {!["completed", "cancelled"].includes(booking.status) && (
                             <button
                                 type="button"
                                 className="btn btn-outline-danger"
@@ -796,10 +1070,13 @@ function CurrentBookingCard({
     );
 }
 
+/* ========================= CURRENT BOOKINGS PAGE ========================= */
+
 function CurrentBookingsPage({
     bookings,
     onSaveBilling,
     onStatusChange,
+    onVerifyOTP,
     savingId,
 }) {
     return (
@@ -835,6 +1112,7 @@ function CurrentBookingsPage({
                         booking={booking}
                         onSaveBilling={onSaveBilling}
                         onStatusChange={onStatusChange}
+                        onVerifyOTP={onVerifyOTP}
                         saving={savingId === getBookingId(booking)}
                     />
                 ))
@@ -842,6 +1120,8 @@ function CurrentBookingsPage({
         </div>
     );
 }
+
+/* ========================= BOOKING HISTORY ========================= */
 
 function BookingHistoryPage({ bookings }) {
     return (
@@ -890,9 +1170,7 @@ function BookingHistoryPage({ bookings }) {
                                     <tr key={getBookingId(booking)}>
                                         <td className="fw-semibold">
                                             #
-                                            {String(
-                                                getBookingId(booking)
-                                            )
+                                            {String(getBookingId(booking))
                                                 .slice(-6)
                                                 .toUpperCase()}
                                         </td>
@@ -911,9 +1189,7 @@ function BookingHistoryPage({ bookings }) {
 
                                         <td>
                                             <div>
-                                                {formatDate(
-                                                    booking.bookingDate
-                                                )}
+                                                {formatDate(booking.bookingDate)}
                                             </div>
 
                                             <small className="text-muted">
@@ -922,23 +1198,17 @@ function BookingHistoryPage({ bookings }) {
                                         </td>
 
                                         <td className="fw-semibold">
-                                            {formatMoney(
-                                                getAmount(booking)
-                                            )}
+                                            {formatMoney(getAmount(booking))}
                                         </td>
 
                                         <td>
                                             <PaymentBadge
-                                                status={getPaymentStatus(
-                                                    booking
-                                                )}
+                                                status={getPaymentStatus(booking)}
                                             />
                                         </td>
 
                                         <td>
-                                            <StatusBadge
-                                                status={booking.status}
-                                            />
+                                            <StatusBadge status={booking.status} />
                                         </td>
                                     </tr>
                                 ))
@@ -951,93 +1221,469 @@ function BookingHistoryPage({ bookings }) {
     );
 }
 
-function ProfilePage({ provider, availability }) {
+/* ========================= EDITABLE PROVIDER PROFILE ========================= */
+
+function ProfilePage({ providerApi, onProfileUpdated }) {
+    const [provider, setProvider] = useState(null);
+
+    const [phoneNo, setPhoneNo] = useState("");
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+
+    const [savingPhone, setSavingPhone] = useState(false);
+    const [savingPassword, setSavingPassword] = useState(false);
+    const [loadingProfile, setLoadingProfile] = useState(true);
+
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+
+    const fetchProfile = useCallback(async () => {
+        try {
+            setLoadingProfile(true);
+            setError("");
+
+            const response = await providerApi.get("/me");
+
+            if (response.data.success) {
+                setProvider(response.data.provider);
+                setPhoneNo(response.data.provider.phoneNo || "");
+                onProfileUpdated?.(response.data.provider);
+            } else {
+                setError(
+                    response.data.message || "Unable to load profile."
+                );
+            }
+        } catch (err) {
+            if (err.response?.status === 401) {
+                window.location.href = "/provider/login";
+                return;
+            }
+
+            setError(
+                err.response?.data?.message ||
+                "Unable to load provider profile."
+            );
+        } finally {
+            setLoadingProfile(false);
+        }
+    }, [providerApi, onProfileUpdated]);
+
+    useEffect(() => {
+        fetchProfile();
+    }, [fetchProfile]);
+
+    const handlePhoneUpdate = async (e) => {
+        e.preventDefault();
+
+        setMessage("");
+        setError("");
+
+        if (!/^[6-9]\d{9}$/.test(phoneNo)) {
+            setError("Enter a valid 10-digit Indian mobile number.");
+            return;
+        }
+
+        try {
+            setSavingPhone(true);
+
+            const response = await providerApi.put(
+                "/update-phone",
+                { phoneNo }
+            );
+
+            if (response.data.success) {
+                const updatedProvider = response.data.provider;
+
+                setProvider(updatedProvider);
+                setPhoneNo(updatedProvider.phoneNo || "");
+                onProfileUpdated?.(updatedProvider);
+
+                setMessage(
+                    response.data.message ||
+                    "Mobile number updated successfully."
+                );
+            }
+        } catch (err) {
+            if (err.response?.status === 401) {
+                window.location.href = "/provider/login";
+                return;
+            }
+
+            setError(
+                err.response?.data?.message ||
+                "Unable to update mobile number."
+            );
+        } finally {
+            setSavingPhone(false);
+        }
+    };
+
+    const handlePasswordUpdate = async (e) => {
+        e.preventDefault();
+
+        setMessage("");
+        setError("");
+
+        if (newPassword.length < 8) {
+            setError("New password must contain at least 8 characters.");
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            setError("New passwords do not match.");
+            return;
+        }
+
+        try {
+            setSavingPassword(true);
+
+            const response = await providerApi.put(
+                "/change-password",
+                {
+                    currentPassword,
+                    newPassword,
+                    confirmPassword,
+                }
+            );
+
+            if (response.data.success) {
+                setMessage(
+                    response.data.message ||
+                    "Password changed successfully."
+                );
+
+                setCurrentPassword("");
+                setNewPassword("");
+                setConfirmPassword("");
+            }
+        } catch (err) {
+            if (err.response?.status === 401) {
+                window.location.href = "/provider/login";
+                return;
+            }
+
+            setError(
+                err.response?.data?.message ||
+                "Unable to change password."
+            );
+        } finally {
+            setSavingPassword(false);
+        }
+    };
+
+    if (loadingProfile) {
+        return (
+            <div className="container-fluid py-5 text-center">
+                <div className="spinner-border text-success" />
+                <p className="small text-muted mt-2">
+                    Loading profile...
+                </p>
+            </div>
+        );
+    }
+
     return (
         <div className="container-fluid px-3 px-md-4 py-4">
             <div className="mb-4">
-                <small className="text-success fw-semibold">
-                    ACCOUNT
-                </small>
-
-                <h1 className="h3 fw-bold mt-1 mb-1">
+                <h4 className="fw-bold mb-1">
                     My Profile
-                </h1>
+                </h4>
 
-                <p className="text-muted mb-0">
-                    Your provider account information.
+                <p className="text-muted small mb-0">
+                    Manage your personal information and account security.
                 </p>
             </div>
 
-            <Card>
-                <div className="d-flex align-items-center gap-3 mb-4">
-                    <Avatar name={provider?.name} size={64} />
+            {message && (
+                <div className="alert alert-success alert-dismissible fade show">
+                    {message}
 
-                    <div>
-                        <h4 className="mb-1">
-                            {provider?.name || "Service Provider"}
-                        </h4>
+                    <button
+                        type="button"
+                        className="btn-close"
+                        onClick={() => setMessage("")}
+                    />
+                </div>
+            )}
 
-                        <p className="text-muted mb-0">
-                            {provider?.email || "—"}
-                        </p>
+            {error && (
+                <div className="alert alert-danger alert-dismissible fade show">
+                    {error}
+
+                    <button
+                        type="button"
+                        className="btn-close"
+                        onClick={() => setError("")}
+                    />
+                </div>
+            )}
+
+            {!provider ? (
+                <div className="text-center py-5">
+                    <p className="text-muted">
+                        Provider profile could not be loaded.
+                    </p>
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-success"
+                        onClick={fetchProfile}
+                    >
+                        Retry
+                    </button>
+                </div>
+            ) : (
+                <div className="row g-4">
+                    {/* PERSONAL INFORMATION */}
+
+                    <div className="col-12 col-xl-6">
+                        <div className="card border-0 shadow-sm rounded-4 h-100">
+                            <div className="card-body p-4">
+                                <div className="d-flex align-items-center gap-3 mb-4">
+                                    <div
+                                        className="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center"
+                                        style={{
+                                            width: 55,
+                                            height: 55,
+                                            fontSize: 24,
+                                        }}
+                                    >
+                                        <i className="bi bi-person-fill" />
+                                    </div>
+
+                                    <div>
+                                        <h5 className="fw-bold mb-1">
+                                            Personal Information
+                                        </h5>
+
+                                        <p className="small text-muted mb-0">
+                                            Your registered account details
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="mb-3">
+                                    <label className="form-label small fw-semibold">
+                                        Full Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={provider.name || ""}
+                                        disabled
+                                    />
+                                </div>
+
+                                <div className="mb-3">
+                                    <label className="form-label small fw-semibold">
+                                        Email Address
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        className="form-control"
+                                        value={provider.email || ""}
+                                        disabled
+                                    />
+
+                                    <div className="form-text">
+                                        Contact your administrator if you need to change your email.
+                                    </div>
+                                </div>
+
+                                {/* ASSIGNED CATEGORIES IN PROFILE */}
+
+                                <div className="mb-4">
+                                    <label className="form-label small fw-semibold">
+                                        Assigned Service Categories
+                                    </label>
+
+                                    {getProviderCategories(provider).length === 0 ? (
+                                        <div className="form-control bg-light text-muted">
+                                            No categories assigned yet
+                                        </div>
+                                    ) : (
+                                        <div className="border rounded-3 p-3 d-flex flex-wrap gap-2">
+                                            {getProviderCategories(provider).map(
+                                                (category, index) => (
+                                                    <span
+                                                        key={`${category}-${index}`}
+                                                        className="badge text-bg-success px-3 py-2"
+                                                    >
+                                                        {category}
+                                                    </span>
+                                                )
+                                            )}
+                                        </div>
+                                    )}
+
+                                    <div className="form-text">
+                                        Categories are managed by HomiGo administration.
+                                    </div>
+                                </div>
+
+                                <form onSubmit={handlePhoneUpdate}>
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-semibold">
+                                            Mobile Number
+                                        </label>
+
+                                        <input
+                                            type="tel"
+                                            className="form-control"
+                                            value={phoneNo}
+                                            onChange={(e) =>
+                                                setPhoneNo(
+                                                    e.target.value
+                                                        .replace(/\D/g, "")
+                                                        .slice(0, 10)
+                                                )
+                                            }
+                                            placeholder="Enter 10-digit mobile number"
+                                            maxLength={10}
+                                            inputMode="numeric"
+                                            required
+                                        />
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="btn btn-success w-100"
+                                        disabled={savingPhone}
+                                    >
+                                        {savingPhone ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" />
+                                                Updating...
+                                            </>
+                                        ) : (
+                                            "Update Mobile Number"
+                                        )}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* CHANGE PASSWORD */}
+
+                    <div className="col-12 col-xl-6">
+                        <div className="card border-0 shadow-sm rounded-4 h-100">
+                            <div className="card-body p-4">
+                                <div className="d-flex align-items-center gap-3 mb-4">
+                                    <div
+                                        className="rounded-circle bg-warning-subtle text-warning-emphasis d-flex align-items-center justify-content-center"
+                                        style={{
+                                            width: 55,
+                                            height: 55,
+                                            fontSize: 24,
+                                        }}
+                                    >
+                                        <i className="bi bi-shield-lock-fill" />
+                                    </div>
+
+                                    <div>
+                                        <h5 className="fw-bold mb-1">
+                                            Change Password
+                                        </h5>
+
+                                        <p className="small text-muted mb-0">
+                                            Keep your account secure
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <form onSubmit={handlePasswordUpdate}>
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-semibold">
+                                            Current Password
+                                        </label>
+
+                                        <input
+                                            type="password"
+                                            className="form-control"
+                                            value={currentPassword}
+                                            onChange={(e) =>
+                                                setCurrentPassword(e.target.value)
+                                            }
+                                            placeholder="Enter current password"
+                                            autoComplete="current-password"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-semibold">
+                                            New Password
+                                        </label>
+
+                                        <input
+                                            type="password"
+                                            className="form-control"
+                                            value={newPassword}
+                                            onChange={(e) =>
+                                                setNewPassword(e.target.value)
+                                            }
+                                            placeholder="Minimum 8 characters"
+                                            minLength={8}
+                                            autoComplete="new-password"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="mb-4">
+                                        <label className="form-label small fw-semibold">
+                                            Confirm New Password
+                                        </label>
+
+                                        <input
+                                            type="password"
+                                            className="form-control"
+                                            value={confirmPassword}
+                                            onChange={(e) =>
+                                                setConfirmPassword(e.target.value)
+                                            }
+                                            placeholder="Re-enter new password"
+                                            minLength={8}
+                                            autoComplete="new-password"
+                                            required
+                                        />
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="btn btn-dark w-100"
+                                        disabled={savingPassword}
+                                    >
+                                        {savingPassword ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" />
+                                                Changing Password...
+                                            </>
+                                        ) : (
+                                            "Change Password"
+                                        )}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                 </div>
-
-                <div className="row g-3">
-                    <div className="col-12 col-md-6">
-                        <label className="form-label text-muted">
-                            Phone
-                        </label>
-
-                        <input
-                            className="form-control"
-                            value={provider?.phoneNo || ""}
-                            readOnly
-                        />
-                    </div>
-
-                    <div className="col-12 col-md-6">
-                        <label className="form-label text-muted">
-                            Verification
-                        </label>
-
-                        <input
-                            className="form-control"
-                            value={
-                                provider?.isVerified
-                                    ? "Verified"
-                                    : "Not Verified"
-                            }
-                            readOnly
-                        />
-                    </div>
-
-                    <div className="col-12 col-md-6">
-                        <label className="form-label text-muted">
-                            Availability
-                        </label>
-
-                        <input
-                            className="form-control"
-                            value={
-                                availability
-                                    ? "Available"
-                                    : "Not Available"
-                            }
-                            readOnly
-                        />
-                    </div>
-                </div>
-            </Card>
+            )}
         </div>
     );
 }
+
+/* ========================= MAIN PROVIDER DASHBOARD ========================= */
 
 export default function ServiceProviderPage() {
     const [activePage, setActivePage] = useState("overview");
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const [provider, setProvider] = useState(null);
+
     const [dashboard, setDashboard] = useState({
         stats: {},
         recentBookings: [],
@@ -1058,8 +1704,10 @@ export default function ServiceProviderPage() {
 
     const seenBookingIdsRef = useRef(new Set());
     const firstLoadRef = useRef(true);
+    const toastTimeoutRef = useRef(null);
 
     const providerName = provider?.name || "Service Provider";
+    const providerCategories = getProviderCategories(provider);
 
     const goTo = (page) => {
         setActivePage(page);
@@ -1082,9 +1730,22 @@ export default function ServiceProviderPage() {
     const showToast = useCallback((message) => {
         setToast(message);
 
-        window.setTimeout(() => {
+        if (toastTimeoutRef.current) {
+            window.clearTimeout(toastTimeoutRef.current);
+        }
+
+        toastTimeoutRef.current = window.setTimeout(() => {
             setToast("");
+            toastTimeoutRef.current = null;
         }, 3500);
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (toastTimeoutRef.current) {
+                window.clearTimeout(toastTimeoutRef.current);
+            }
+        };
     }, []);
 
     const loadDashboard = useCallback(async () => {
@@ -1099,13 +1760,9 @@ export default function ServiceProviderPage() {
     }, []);
 
     /*
-     * IMPORTANT:
-     * There is only ONE booking read route:
      * GET /api/provider/bookings/my-bookings
-     *
-     * Current Booking and Booking History are separated here
-     * in React. No /current or /history backend route is required.
      */
+
     const loadMyBookings = useCallback(
         async (checkForNewBookings = false) => {
             const response = await providerApi.get(
@@ -1178,8 +1835,8 @@ export default function ServiceProviderPage() {
 
             setAvailability(
                 availabilityResponse.data?.isAvailable ??
-                    providerData?.isAvailable ??
-                    true
+                providerData?.isAvailable ??
+                true
             );
 
             await Promise.all([
@@ -1189,15 +1846,12 @@ export default function ServiceProviderPage() {
 
             firstLoadRef.current = false;
         } catch (error) {
-            console.error(
-                "Provider dashboard load error:",
-                error
-            );
+            console.error("Provider dashboard load error:", error);
 
             if (!handleAuthError(error)) {
                 setError(
                     error.response?.data?.message ||
-                        "Unable to load provider dashboard."
+                    "Unable to load provider dashboard."
                 );
             }
         } finally {
@@ -1214,9 +1868,9 @@ export default function ServiceProviderPage() {
     }, [loadAllProviderData]);
 
     /*
-     * Polling is only for refreshing /my-bookings.
-     * No separate current/history endpoint is used.
+     * Refresh bookings and dashboard every 10 seconds.
      */
+
     useEffect(() => {
         const interval = window.setInterval(async () => {
             try {
@@ -1226,10 +1880,7 @@ export default function ServiceProviderPage() {
                 ]);
             } catch (error) {
                 if (!handleAuthError(error)) {
-                    console.error(
-                        "Provider polling error:",
-                        error
-                    );
+                    console.error("Provider polling error:", error);
                 }
             }
         }, 10000);
@@ -1260,9 +1911,9 @@ export default function ServiceProviderPage() {
             setProvider((current) =>
                 current
                     ? {
-                          ...current,
-                          isAvailable: savedValue,
-                      }
+                        ...current,
+                        isAvailable: savedValue,
+                    }
                     : current
             );
 
@@ -1272,29 +1923,21 @@ export default function ServiceProviderPage() {
                     : "Bookings are now paused."
             );
         } catch (error) {
-            console.error(
-                "Availability update error:",
-                error
-            );
+            console.error("Availability update error:", error);
 
             if (!handleAuthError(error)) {
                 showToast(
                     error.response?.data?.message ||
-                        "Failed to update availability."
+                    "Failed to update availability."
                 );
             }
         }
     };
 
     /*
-     * NO /billing ROUTE.
-     *
-     * Existing backend route:
      * PUT /api/provider/bookings/:bookingId/accept
-     *
-     * It must accept { amount, paymentStatus } when the booking
-     * already belongs to the logged-in provider.
      */
+
     const saveBookingBilling = async (
         bookingId,
         amount,
@@ -1317,19 +1960,14 @@ export default function ServiceProviderPage() {
                 loadDashboard(),
             ]);
 
-            showToast(
-                "Booking amount and payment status updated."
-            );
+            showToast("Booking amount and payment status updated.");
         } catch (error) {
-            console.error(
-                "Booking billing update error:",
-                error
-            );
+            console.error("Booking billing update error:", error);
 
             if (!handleAuthError(error)) {
                 showToast(
                     error.response?.data?.message ||
-                        "Failed to update booking billing."
+                    "Failed to update booking billing."
                 );
             }
         } finally {
@@ -1337,10 +1975,56 @@ export default function ServiceProviderPage() {
         }
     };
 
-    const updateBookingStatus = async (
-        bookingId,
-        status
-    ) => {
+    /*
+     * START OTP and COMPLETION OTP verification.
+     */
+
+    const verifyBookingOTP = async (bookingId, otpAction, otp) => {
+        try {
+            setSavingId(bookingId);
+            setError("");
+
+            const endpoint =
+                otpAction === "start"
+                    ? `/bookings/${bookingId}/verify-start-otp`
+                    : `/bookings/${bookingId}/verify-completion-otp`;
+
+            const response = await providerApi.put(endpoint, {
+                otp,
+            });
+
+            await Promise.all([
+                loadMyBookings(false),
+                loadDashboard(),
+            ]);
+
+            showToast(
+                response.data?.message ||
+                "OTP verified successfully."
+            );
+
+            return true;
+        } catch (error) {
+            console.error("OTP verification error:", error);
+
+            if (!handleAuthError(error)) {
+                showToast(
+                    error.response?.data?.message ||
+                    "OTP verification failed."
+                );
+            }
+
+            return false;
+        } finally {
+            setSavingId(null);
+        }
+    };
+
+    /*
+     * Provider can cancel a booking here.
+     */
+
+    const updateBookingStatus = async (bookingId, status) => {
         try {
             setSavingId(bookingId);
             setError("");
@@ -1359,15 +2043,12 @@ export default function ServiceProviderPage() {
                 `Booking marked as ${prettyStatus(status)}.`
             );
         } catch (error) {
-            console.error(
-                "Booking status update error:",
-                error
-            );
+            console.error("Booking status update error:", error);
 
             if (!handleAuthError(error)) {
                 showToast(
                     error.response?.data?.message ||
-                        "Failed to update booking status."
+                    "Failed to update booking status."
                 );
             }
         } finally {
@@ -1375,13 +2056,39 @@ export default function ServiceProviderPage() {
         }
     };
 
+    const handleProfileUpdated = useCallback((updatedProvider) => {
+        setProvider((current) => ({
+            ...current,
+            ...updatedProvider,
+        }));
+    }, []);
+
     const logout = async () => {
         try {
-            await providerApi.post("/logout");
+            const response = await providerApi.post("/logout");
+
+            if (response.data?.success) {
+                setProvider(null);
+
+                setDashboard({
+                    stats: {},
+                    recentBookings: [],
+                });
+
+                setCurrentBookings([]);
+                setHistoryBookings([]);
+
+                window.location.replace("/provider/login");
+            }
         } catch (error) {
             console.error("Provider logout error:", error);
-        } finally {
-            window.location.href = "/provider/login";
+
+            if (!handleAuthError(error)) {
+                showToast(
+                    error.response?.data?.message ||
+                    "Unable to logout. Please try again."
+                );
+            }
         }
     };
 
@@ -1412,6 +2119,8 @@ export default function ServiceProviderPage() {
             />
 
             <div>
+                {/* MOBILE TOPBAR */}
+
                 <div className="d-lg-none">
                     <Topbar
                         providerName={providerName}
@@ -1420,13 +2129,13 @@ export default function ServiceProviderPage() {
                         openMenu={() => setSidebarOpen(true)}
                         notificationCount={notificationCount}
                         notificationOpen={notificationOpen}
-                        setNotificationOpen={
-                            setNotificationOpen
-                        }
+                        setNotificationOpen={setNotificationOpen}
                         currentBookings={currentBookings}
                         goTo={goTo}
                     />
                 </div>
+
+                {/* DESKTOP TOPBAR */}
 
                 <div
                     className="d-none d-lg-block"
@@ -1439,9 +2148,7 @@ export default function ServiceProviderPage() {
                         openMenu={() => setSidebarOpen(true)}
                         notificationCount={notificationCount}
                         notificationOpen={notificationOpen}
-                        setNotificationOpen={
-                            setNotificationOpen
-                        }
+                        setNotificationOpen={setNotificationOpen}
                         currentBookings={currentBookings}
                         goTo={goTo}
                     />
@@ -1487,6 +2194,7 @@ export default function ServiceProviderPage() {
                             dashboard={dashboard}
                             currentBookings={currentBookings}
                             goTo={goTo}
+                            categories={providerCategories}
                         />
                     )}
 
@@ -1495,6 +2203,7 @@ export default function ServiceProviderPage() {
                             bookings={currentBookings}
                             onSaveBilling={saveBookingBilling}
                             onStatusChange={updateBookingStatus}
+                            onVerifyOTP={verifyBookingOTP}
                             savingId={savingId}
                         />
                     )}
@@ -1505,10 +2214,16 @@ export default function ServiceProviderPage() {
                         />
                     )}
 
+                    {activePage === "categories" && (
+                        <ProviderCategories
+                            categories={providerCategories}
+                        />
+                    )}
+
                     {activePage === "profile" && (
                         <ProfilePage
-                            provider={provider}
-                            availability={availability}
+                            providerApi={providerApi}
+                            onProfileUpdated={handleProfileUpdated}
                         />
                     )}
                 </main>

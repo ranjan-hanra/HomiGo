@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -54,7 +55,7 @@ const MyBookingPage = () => {
             console.error("Cancel booking error:", error);
             alert(
                 error.response?.data?.message ||
-                    "Unable to cancel booking"
+                "Unable to cancel booking"
             );
         } finally {
             setCancellingId(null);
@@ -287,6 +288,107 @@ const MyBookingPage = () => {
                                                     </div>
                                                 </div>
 
+                                                {/* START SERVICE OTP BOX */}
+                                                {booking.startOTP &&
+                                                    booking.status === "accepted" &&
+                                                    !booking.startOtpVerified && (
+                                                        <div className="col-12">
+                                                            <div className="border border-success rounded-3 p-3 bg-success-subtle">
+
+                                                                <div className="d-flex align-items-center gap-2 mb-2">
+                                                                    <span className="fs-5">
+                                                                        🔐
+                                                                    </span>
+                                                                    <div className="fw-semibold text-success">
+                                                                        Start Service Verification Code
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="text-center py-2">
+                                                                    <div className="small text-muted mb-2">
+                                                                        Share this code with your provider when they arrive and are ready to start the service.
+                                                                    </div>
+
+                                                                    <div
+                                                                        className="fs-2 fw-bold text-success"
+                                                                        style={{
+                                                                            letterSpacing: "8px"
+                                                                        }}
+                                                                    >
+                                                                        {booking.startOTP}
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="small text-muted text-center">
+                                                                    ⚠️ Do not share this code before the provider arrives.
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+
+                                                {/* COMPLETION OTP BOX */}
+                                                {booking.status === "in_progress" && (
+                                                    <div className="col-12">
+                                                        {booking.completionOTP &&
+                                                            !booking.completionOtpVerified ? (
+                                                            <div className="border border-success rounded-3 p-3 bg-success-subtle">
+
+                                                                <div className="d-flex align-items-center gap-2 mb-2">
+                                                                    <span className="fs-5">🔐</span>
+                                                                    <div className="fw-semibold text-success">
+                                                                        Service Completion Verification Code
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="text-center py-2">
+                                                                    <div className="small text-muted mb-2">
+                                                                        Share this code with your provider after
+                                                                        the service has been completed.
+                                                                    </div>
+
+                                                                    <div
+                                                                        className="fs-2 fw-bold text-success"
+                                                                        style={{ letterSpacing: "8px" }}
+                                                                    >
+                                                                        {booking.completionOTP}
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="small text-muted text-center">
+                                                                    ⚠️ Share this code only after checking that
+                                                                    your service is completed.
+                                                                </div>
+
+                                                            </div>
+                                                        ) : (
+                                                            <div className="alert alert-warning mb-0">
+                                                                <div className="fw-semibold">
+                                                                    ⚙️ Your service is in progress
+                                                                </div>
+                                                                <div className="small mt-1">
+                                                                    Your completion verification code is not
+                                                                    available yet. Please refresh your bookings
+                                                                    page shortly.
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+
+
+                                                {/* COMPLETED MESSAGE */}
+                                                {booking.status === "completed" && (
+                                                    <div className="col-12">
+                                                        <div className="alert alert-success mb-0">
+                                                            <div className="fw-semibold">
+                                                                ✓ Service completed successfully
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+
                                                 {/* PROVIDER BOX */}
                                                 <div className="col-12">
                                                     <div className="border rounded-3 p-3">
@@ -298,27 +400,18 @@ const MyBookingPage = () => {
                                                             <div className="row g-2 align-items-center">
                                                                 <div className="col">
                                                                     <div className="fw-semibold text-break">
-                                                                        {booking
-                                                                            .provider
-                                                                            .name}
+                                                                        {booking.provider.name}
                                                                     </div>
 
-                                                                    {booking
-                                                                        .provider
-                                                                        .phoneNo && (
+                                                                    {booking.provider.phoneNo && (
                                                                         <div className="small text-muted mt-1 text-break">
                                                                             📞{" "}
-                                                                            {
-                                                                                booking
-                                                                                    .provider
-                                                                                    .phoneNo
-                                                                            }
+                                                                            {booking.provider.phoneNo}
                                                                         </div>
                                                                     )}
                                                                 </div>
 
-                                                                {booking.provider
-                                                                    .phoneNo && (
+                                                                {booking.provider.phoneNo && (
                                                                     <div className="col-auto">
                                                                         <a
                                                                             href={`tel:${booking.provider.phoneNo}`}
@@ -386,8 +479,7 @@ const MyBookingPage = () => {
 
                                                 {/* CANCEL BOX */}
                                                 {booking.status !== "cancelled" &&
-                                                    booking.status !==
-                                                        "completed" && (
+                                                    booking.status !== "completed" && (
                                                         <div className="col-12">
                                                             <div className="border rounded-3 p-2">
                                                                 <button
@@ -404,7 +496,7 @@ const MyBookingPage = () => {
                                                                     }
                                                                 >
                                                                     {cancellingId ===
-                                                                    booking._id ? (
+                                                                        booking._id ? (
                                                                         <>
                                                                             <span className="spinner-border spinner-border-sm me-2" />
                                                                             Cancelling...

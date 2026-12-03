@@ -16,11 +16,11 @@ function Footer() {
                             <br />
                             <Link to='/terms' className="text-muted text-decoration-none" href="">Terms & conditions </Link>
                             <br />
-                            <a className="text-muted text-decoration-none" href="">Privacy policy</a>
+                            <Link className="text-muted text-decoration-none" href="">Privacy policy</Link>
                             <br />
                             <a className="text-muted text-decoration-none" href="">Anti-discrimination policy </a>
                             <br />
-                            <a className="text-muted text-decoration-none" href="">Careers</a>
+                            <Link to='/careers' className="text-muted text-decoration-none" href="">Careers</Link>
                             <br />
                         </div>
                     </div>

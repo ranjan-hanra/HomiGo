@@ -95,12 +95,109 @@ const providerLogin = async (req, res) => {
     }
 };
 
-const getProviderProfile = async (req, res) => {
+const providerLogout = async (req, res) => {
     try {
-        const provider = req.provider;
+        res.clearCookie("providerToken", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite:
+                process.env.NODE_ENV === "production"
+                    ? "none"
+                    : "lax",
+            path: "/"
+        });
 
         return res.status(200).json({
             success: true,
+            message: "Provider logged out successfully"
+        });
+
+    } catch (error) {
+        console.error("Provider Logout Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Logout failed"
+        });
+    }
+};
+
+const getProviderProfile = async (req, res) => {
+    try {
+        const provider = await ProviderModel.findById(req.provider.id)
+            .select("-password");
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            provider
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+
+const updateProviderPhone = async (req, res) => {
+    try {
+        const { phoneNo } = req.body;
+
+        if (!phoneNo) {
+            return res.status(400).json({
+                success: false,
+                message: "Mobile number is required"
+            });
+        }
+
+        const cleanedPhone = String(phoneNo).trim();
+
+        // Basic Indian mobile number validation
+        if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid 10-digit mobile number"
+            });
+        }
+
+        // Check whether another provider uses this number
+        const existingProvider = await ProviderModel.findOne({
+            phoneNo: cleanedPhone,
+            _id: { $ne: req.provider._id }
+        });
+
+        if (existingProvider) {
+            return res.status(409).json({
+                success: false,
+                message: "This mobile number is already registered"
+            });
+        }
+
+        const provider = await ProviderModel.findByIdAndUpdate(
+            req.provider._id,
+            { $set: { phoneNo: cleanedPhone } },
+            { new: true, runValidators: true }
+        ).select("-password");
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Mobile number updated successfully",
             provider: {
                 id: provider._id,
                 name: provider.name,
@@ -112,15 +209,101 @@ const getProviderProfile = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Get Provider Error:", error);
+        console.error("Update Provider Phone Error:", error);
 
         return res.status(500).json({
             success: false,
-            message: "Failed to get provider details"
+            message: "Failed to update mobile number"
         });
     }
 };
 
+
+const changeProviderPassword = async (req, res) => {
+    try {
+        const {
+            currentPassword,
+            newPassword,
+            confirmPassword
+        } = req.body;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "All password fields are required"
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must contain at least 8 characters"
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New password and confirm password do not match"
+            });
+        }
+
+        const provider = await ProviderModel.findById(req.provider._id);
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider not found"
+            });
+        }
+
+        // Verify current password
+        const isPasswordCorrect = await bcrypt.compare(
+            currentPassword,
+            provider.password
+        );
+
+        if (!isPasswordCorrect) {
+            return res.status(401).json({
+                success: false,
+                message: "Current password is incorrect"
+            });
+        }
+
+        if (currentPassword === newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be different from current password"
+            });
+        }
+
+        // Hash and save new password
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+        provider.password = hashedPassword;
+
+        await provider.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully"
+        });
+
+    } catch (error) {
+        console.error("Change Provider Password Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to change password"
+        });
+    }
+};
+
+
 module.exports = {
-    providerLogin,getProviderProfile
+    providerLogin,
+    getProviderProfile,
+    providerLogout,
+    updateProviderPhone,
+    changeProviderPassword
 };

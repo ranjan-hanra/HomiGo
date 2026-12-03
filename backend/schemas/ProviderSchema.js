@@ -1,15 +1,19 @@
+
 const { Schema } = require("mongoose");
 
 const ProviderSchema = new Schema({
     name: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     email: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        lowercase: true,
+        trim: true
     },
 
     password: {
@@ -19,7 +23,8 @@ const ProviderSchema = new Schema({
 
     phoneNo: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     isVerified: {
@@ -30,6 +35,15 @@ const ProviderSchema = new Schema({
     isAvailable: {
         type: Boolean,
         default: true
+    },
+
+    categories: {
+        type: [String],
+        default: [],
+        set: (categories) =>
+            categories.map(category =>
+                category.trim().toLowerCase()
+            )
     }
 });
 

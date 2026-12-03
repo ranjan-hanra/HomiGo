@@ -3,7 +3,8 @@ const express = require("express");
 const router = express.Router();
 
 const {
-    providerLogin,getProviderProfile
+    providerLogin,getProviderProfile,providerLogout,updateProviderPhone,
+    changeProviderPassword
 } = require("../Controllers/ProviderAuthController");
 
 const providerAuthMiddleware = require("../Middlewares/ProviderAuthMiddleware");
@@ -13,6 +14,7 @@ router.post(
     "/login",
     providerLogin
 );
+router.post("/logout", providerLogout);
 
 router.get(
     "/me",
@@ -20,20 +22,16 @@ router.get(
     getProviderProfile
 );
 
-// TEMPORARY TEST ROUTE
-// router.get(
-//     "/test",
-//     providerAuthMiddleware,
-//     (req, res) => {
+router.put(
+    "/update-phone",
+    providerAuthMiddleware,
+    updateProviderPhone
+);
 
-//         res.status(200).json({
-//             success: true,
-//             message: "Provider authentication working",
-//             provider: req.provider
-//         });
-
-//     }
-// );
-
+router.put(
+    "/change-password",
+    providerAuthMiddleware,
+    changeProviderPassword
+);
 
 module.exports = router;
