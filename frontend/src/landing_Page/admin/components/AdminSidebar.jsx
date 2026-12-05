@@ -52,8 +52,7 @@ function AdminSidebar() {
                         to={item.path}
                         end={item.path === "/admin/dashboard"}
                         className={({ isActive }) =>
-                            `admin-sidebar-link ${
-                                isActive ? "active" : ""
+                            `admin-sidebar-link ${isActive ? "active" : ""
                             }`
                         }
                     >
@@ -61,6 +60,15 @@ function AdminSidebar() {
                         <span>{item.label}</span>
                     </NavLink>
                 ))}
+                <NavLink
+                    to="/admin/provider-applications"
+                    className={({ isActive }) =>
+                        `admin-sidebar-link ${isActive ? "active" : ""}`
+                    }
+                >
+                    <i className="fa-solid fa-file-circle-check"></i>
+                    <span>Provider Applications</span>
+                </NavLink>
             </nav>
 
             <div className="admin-sidebar-footer">

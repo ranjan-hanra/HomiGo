@@ -1,9 +1,11 @@
+
 const jwt = require("jsonwebtoken");
 const ProviderModel = require("../model/ProviderModel");
 
 const providerAuthMiddleware = async (req, res, next) => {
     try {
-        const token = req.cookies.providerToken;
+
+        const token = req.cookies?.providerToken;
 
         if (!token) {
             return res.status(401).json({
@@ -12,49 +14,74 @@ const providerAuthMiddleware = async (req, res, next) => {
             });
         }
 
+        if (!process.env.TOKEN_KEY) {
+            console.error("TOKEN_KEY is missing from environment variables");
+
+            return res.status(500).json({
+                success: false,
+                message: "Authentication configuration error"
+            });
+        }
+
         const decoded = jwt.verify(
             token,
             process.env.TOKEN_KEY
         );
 
-        // Make sure this token belongs to a provider
-        if (decoded.role !== "provider") {
+        // Verify provider role and token ID
+        if (
+            decoded.role !== "provider" ||
+            !decoded.id
+        ) {
             return res.status(403).json({
                 success: false,
-                message: "Provider access only"
+                message: "Invalid provider access token"
             });
         }
 
+        // Fetch the provider from database
         const provider = await ProviderModel.findById(
             decoded.id
-        ).select("-password");
+        ).select("-password -passwordSetupTokenHash -passwordSetupExpires");
 
         if (!provider) {
             return res.status(401).json({
                 success: false,
-                message: "Provider not found"
+                message: "Provider account not found"
             });
         }
 
-        // Attach provider to request
+        // Prevent unverified providers from accessing protected APIs
+        if (!provider.isVerified) {
+            return res.status(403).json({
+                success: false,
+                message: "Provider account is not verified"
+            });
+        }
+
+        // Attach authenticated provider
         req.provider = provider;
 
         next();
 
     } catch (error) {
+
         console.error("Provider Auth Error:", error);
 
-        if (error.name === "JsonWebTokenError") {
+        if (
+            error.name === "JsonWebTokenError" ||
+            error.name === "TokenExpiredError"
+        ) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid provider token"
+                message: "Invalid or expired provider session"
             });
         }
 
-        if (error.name === "TokenExpiredError") {
+        if (error.name === "CastError") {
             return res.status(401).json({
                 success: false,
-                message: "Provider session expired"
+                message: "Invalid provider account"
             });
         }
 

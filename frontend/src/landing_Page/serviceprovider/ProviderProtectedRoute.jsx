@@ -1,31 +1,43 @@
+
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import axios from "axios";
+
+const providerApi = axios.create({
+    baseURL: `${import.meta.env.VITE_API_URL}/api/provider`,
+    withCredentials: true
+});
 
 const ProviderProtectedRoute = () => {
 
     const [loading, setLoading] = useState(true);
     const [authenticated, setAuthenticated] = useState(false);
+    const [provider, setProvider] = useState(null);
 
     useEffect(() => {
 
         const checkProviderAuth = async () => {
             try {
 
-                await axios.get(
-                    "http://localhost:3002/api/provider/me",
-                    {
-                        withCredentials: true
-                    }
+                const response = await providerApi.get("/me");
+
+                setProvider(
+                    response.data.provider ||
+                    response.data.data ||
+                    response.data
                 );
 
                 setAuthenticated(true);
 
             } catch (error) {
 
-                console.log("Provider not authenticated");
+                console.log(
+                    "Provider authentication failed:",
+                    error.response?.data?.message || error.message
+                );
 
                 setAuthenticated(false);
+                setProvider(null);
 
             } finally {
                 setLoading(false);
@@ -39,9 +51,7 @@ const ProviderProtectedRoute = () => {
     if (loading) {
         return (
             <div className="min-vh-100 d-flex align-items-center justify-content-center">
-
                 <div className="text-center">
-
                     <div
                         className="spinner-border"
                         role="status"
@@ -50,9 +60,7 @@ const ProviderProtectedRoute = () => {
                     <p className="text-muted mt-2 mb-0">
                         Checking authentication...
                     </p>
-
                 </div>
-
             </div>
         );
     }
@@ -61,7 +69,7 @@ const ProviderProtectedRoute = () => {
         return <Navigate to="/provider/login" replace />;
     }
 
-    return <Outlet />;
+    return <Outlet context={{ provider }} />;
 };
 
 export default ProviderProtectedRoute;

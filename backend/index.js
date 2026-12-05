@@ -15,7 +15,12 @@ const providerBookingRoutes = require("./Routes/ProviderBookingRoutes");
 const providerAvailabilityRoutes = require("./Routes/ProviderAvailabilityRoutes");
 const adminAuthRoutes = require("./Routes/AdminAuthRoutes");
 const adminDashboardRoutes = require("./Routes/AdminDashboardRoutes");
+const providerApplicationRoutes = require("./Routes/ProviderApplicationRoutes");
+const adminProviderApplicationRoutes =
+    require("./Routes/AdminProviderApplicationRoutes");
 
+
+const { startDispatchWorker } = require("./util/dispatchWorker");
 
 const verifyToken = require("./Middlewares/AuthMiddlewares");
 
@@ -51,6 +56,9 @@ mongoose
     .connect(uri)
     .then(() => {
         console.log("DB connected");
+
+        // Start automatic provider dispatch.
+        startDispatchWorker();
 
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
@@ -330,6 +338,92 @@ app.post("/newbooking", verifyToken, async (req, res) => {
 
 
 
+app.patch("/cancelbooking/:bookingId", verifyToken, async (req, res) => {
+    try {
+        const { bookingId } = req.params;
+
+        // Find only a booking belonging to the logged-in customer.
+        const existingBooking = await BookingModel.findOne({
+            _id: bookingId,
+            user: req.userId
+        });
+
+        if (!existingBooking) {
+            return res.status(404).json({
+                success: false,
+                message: "Booking not found"
+            });
+        }
+
+        // Cancellation is allowed only before service starts.
+        if (!["pending", "accepted"].includes(existingBooking.status)) {
+            return res.status(400).json({
+                success: false,
+                message: `Booking cannot be cancelled because its status is ${existingBooking.status}`
+            });
+        }
+
+        // Preserve whether a provider was already assigned.
+        const assignmentStatus = existingBooking.provider
+            ? "assigned"
+            : "unassigned";
+
+        // Atomic update prevents cancellation if service starts
+        // between the initial check and this database operation.
+        const cancelledBooking = await BookingModel.findOneAndUpdate(
+            {
+                _id: bookingId,
+                user: req.userId,
+                status: { $in: ["pending", "accepted"] }
+            },
+            {
+                $set: {
+                    status: "cancelled",
+                    assignmentStatus,
+
+                    // Invalidate any active provider offer.
+                    offeredProvider: null,
+                    offerExpiresAt: null,
+
+                    // Invalidate any outstanding service OTPs.
+                    startOtpHash: null,
+                    startOtpEncrypted: null,
+                    startOtpExpiresAt: null,
+                    startOtpVerified: false,
+
+                    completionOtpHash: null,
+                    completionOtpEncrypted: null,
+                    completionOtpExpiresAt: null,
+                    completionOtpVerified: false
+                }
+            },
+            { new: true }
+        );
+
+        if (!cancelledBooking) {
+            return res.status(409).json({
+                success: false,
+                message: "Booking status changed. Please refresh and try again."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Booking cancelled successfully",
+            booking: cancelledBooking
+        });
+
+    } catch (error) {
+        console.error("Cancel Booking Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to cancel booking",
+            error: error.message
+        });
+    }
+});
+
 
 
 app.get("/mybookings", verifyToken, async (req, res) => {
@@ -462,3 +556,9 @@ app.use(
 );
 
 app.use("/api/admin/dashboard", adminDashboardRoutes);
+
+app.use("/api/provider-applications", providerApplicationRoutes);
+app.use(
+    "/api/admin/provider-applications",
+    adminProviderApplicationRoutes
+);

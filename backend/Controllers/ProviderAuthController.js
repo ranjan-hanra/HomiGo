@@ -122,10 +122,11 @@ const providerLogout = async (req, res) => {
     }
 };
 
+
 const getProviderProfile = async (req, res) => {
     try {
         const provider = await ProviderModel.findById(req.provider.id)
-            .select("-password");
+            .select("-password -passwordSetupTokenHash -passwordSetupExpires");
 
         if (!provider) {
             return res.status(404).json({
@@ -136,16 +137,27 @@ const getProviderProfile = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            provider
+            provider: {
+                id: provider._id,
+                name: provider.name,
+                email: provider.email,
+                phoneNo: provider.phoneNo,
+                categories: provider.categories,
+                isVerified: provider.isVerified,
+                isAvailable: provider.isAvailable
+            }
         });
 
     } catch (error) {
+        console.error("Get Provider Profile Error:", error);
+
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Failed to fetch provider profile"
         });
     }
 };
+
 
 
 const updateProviderPhone = async (req, res) => {

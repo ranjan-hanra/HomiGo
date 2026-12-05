@@ -1,0 +1,196 @@
+
+.application-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.application-modal {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 18px;
+    padding: 35px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.application-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    border: none;
+    background: transparent;
+    font-size: 30px;
+    color: #555;
+    cursor: pointer;
+}
+
+.application-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.application-tag {
+    display: inline-block;
+    color: #e66b36;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.application-header h2 {
+    font-weight: 700;
+    color: #222;
+}
+
+.application-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.application-field {
+    margin-bottom: 20px;
+}
+
+.application-field label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.application-field input:not([type="checkbox"]),
+.application-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.application-field input:focus,
+.application-field textarea:focus {
+    border-color: #e66b36;
+    box-shadow: 0 0 0 3px rgba(230, 107, 54, 0.1);
+}
+
+.application-hint {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.application-categories {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.category-option {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.category-option input {
+    accent-color: #e66b36;
+}
+
+.category-option.selected {
+    border-color: #e66b36;
+    background: #fff5ef;
+    color: #c75527;
+}
+
+.application-error {
+    background: #fff0f0;
+    color: #c62828;
+    border: 1px solid #ffcaca;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.application-submit-btn {
+    width: 100%;
+    border: none;
+    background: #e66b36;
+    color: #fff;
+    padding: 14px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.application-submit-btn:hover {
+    background: #d45724;
+}
+
+.application-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.application-success {
+    text-align: center;
+    padding: 35px 10px;
+}
+
+.success-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #e5f8ed;
+    color: #219653;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.application-success h2 {
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.application-success p {
+    color: #777;
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 576px) {
+    .application-modal {
+        padding: 25px 18px;
+    }
+
+    .application-categories {
+        grid-template-columns: 1fr;
+    }
+
+    .application-header h2 {
+        font-size: 22px;
+    }
+}

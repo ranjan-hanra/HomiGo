@@ -4,7 +4,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Admin from "../src/landing_Page/admin/Admin.jsx";
 import AdminLogin from "../src/landing_Page/admin/AdminLogin.jsx";
 import AdminProtectedRoute from "../src/landing_Page/admin/AdminProtectedRoute.jsx";
-
+import AdminProviderApplications
+    from "../src/landing_Page/admin/AdminProviderApplications.jsx";
 const AdminRoutes = () => {
     return (
         <Routes>
@@ -34,7 +35,10 @@ const AdminRoutes = () => {
                 path="*"
                 element={<Navigate to="/admin/login" replace />}
             />
-
+            <Route
+                path="/provider-applications"
+                element={<AdminProviderApplications />}
+            />
         </Routes>
     );
 };

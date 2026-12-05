@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import AdminButton from "./admin/AdminButton";
+
 import "./Navbar.css";
 import axios from "axios";
 
@@ -246,8 +246,7 @@ function Navbar() {
                                         </Link>
                                     </li>
 
-                                    {/* Admin */}
-                                    <AdminButton />
+                                    
                                 </>
                             )}
 

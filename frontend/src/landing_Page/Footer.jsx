@@ -35,7 +35,8 @@ function Footer() {
                     </div>
                     <div className="col">
                         <h1 className="fs-5">For professionals</h1>
-                        <a className="text-muted text-decoration-none" href="">Register as a professional</a>
+                        <Link to='/provider' className="text-muted text-decoration-none" href="">Login as Provider</Link> <br />
+                        <Link to='/admin' className="text-muted text-decoration-none" href="">Login as Admin</Link>
 
                     </div>
                     <div className="col">

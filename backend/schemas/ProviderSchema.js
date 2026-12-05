@@ -44,6 +44,15 @@ const ProviderSchema = new Schema({
             categories.map(category =>
                 category.trim().toLowerCase()
             )
+    },
+    passwordSetupTokenHash: {
+        type: String,
+        default: null
+    },
+
+    passwordSetupExpires: {
+        type: Date,
+        default: null
     }
 });
 

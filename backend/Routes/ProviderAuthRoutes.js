@@ -8,8 +8,11 @@ const {
 } = require("../Controllers/ProviderAuthController");
 
 const providerAuthMiddleware = require("../Middlewares/ProviderAuthMiddleware");
+const {
+    setupProviderPassword
+} = require("../Controllers/ProviderPasswordSetupController");
 
-
+router.post("/setup-password", setupProviderPassword);
 router.post(
     "/login",
     providerLogin

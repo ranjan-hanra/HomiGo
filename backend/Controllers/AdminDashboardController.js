@@ -1,10 +1,6 @@
-
 const {BookingModel} = require("../model/BookingMdel");
 const ProviderModel = require("../model/ProviderModel");
 const UserModel = require("../model/UserModel");
-console.log("BookingModel:", typeof BookingModel);
-console.log("ProviderModel:", typeof ProviderModel);
-console.log("UserModel:", typeof UserModel);
 const getAdminDashboardStats = async (req, res) => {
     try {
         // Fetch all dashboard statistics simultaneously
