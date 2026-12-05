@@ -13,6 +13,8 @@ const providerDashboardRoutes =
     require("./Routes/ProviderDashboardRoutes");
 const providerBookingRoutes = require("./Routes/ProviderBookingRoutes");
 const providerAvailabilityRoutes = require("./Routes/ProviderAvailabilityRoutes");
+const adminAuthRoutes = require("./Routes/AdminAuthRoutes");
+const adminDashboardRoutes = require("./Routes/AdminDashboardRoutes");
 
 
 const verifyToken = require("./Middlewares/AuthMiddlewares");
@@ -454,3 +456,9 @@ app.use(
     providerAvailabilityRoutes
 );
 
+app.use(
+    "/api/admin",
+    adminAuthRoutes
+);
+
+app.use("/api/admin/dashboard", adminDashboardRoutes);
