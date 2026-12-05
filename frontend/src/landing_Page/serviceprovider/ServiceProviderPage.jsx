@@ -269,9 +269,8 @@ function Sidebar({
     return (
         <>
             <aside
-                className={`bg-white border-end position-fixed top-0 bottom-0 start-0 z-3 ${
-                    open ? "d-block" : "d-none"
-                } d-lg-block`}
+                className={`bg-white border-end position-fixed top-0 bottom-0 start-0 z-3 ${open ? "d-block" : "d-none"
+                    } d-lg-block`}
                 style={{ width: 250 }}
             >
                 <div className="d-flex flex-column h-100 p-3">
@@ -334,11 +333,10 @@ function Sidebar({
                             <button
                                 key={item.id}
                                 type="button"
-                                className={`nav-link text-start d-flex align-items-center gap-3 ${
-                                    activePage === item.id
-                                        ? "active"
-                                        : "text-dark"
-                                }`}
+                                className={`nav-link text-start d-flex align-items-center gap-3 ${activePage === item.id
+                                    ? "active"
+                                    : "text-dark"
+                                    }`}
                                 onClick={() => goTo(item.id)}
                             >
                                 <span>{item.icon}</span>
@@ -420,11 +418,10 @@ function Topbar({
                             onClick={toggleAvailability}
                         >
                             <span
-                                className={`badge ${
-                                    availability
-                                        ? "text-bg-success"
-                                        : "text-bg-secondary"
-                                }`}
+                                className={`badge ${availability
+                                    ? "text-bg-success"
+                                    : "text-bg-secondary"
+                                    }`}
                             >
                                 {availability
                                     ? "Available"
@@ -1676,11 +1673,237 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
     );
 }
 
+
+/* ========================= INCOMING BOOKING OFFER ========================= */
+
+function BookingOfferCard({ booking, onAccept, onReject, loading }) {
+    const [remainingSeconds, setRemainingSeconds] = useState(0);
+
+    useEffect(() => {
+    const calculateRemaining = () => {
+        if (!booking.offerExpiresAt) {
+            setRemainingSeconds(0);
+            return;
+        }
+
+        const expiry = new Date(
+            booking.offerExpiresAt
+        ).getTime();
+
+        if (!Number.isFinite(expiry)) {
+            setRemainingSeconds(0);
+            return;
+        }
+
+        const remaining = Math.max(
+            0,
+            Math.ceil((expiry - Date.now()) / 1000)
+        );
+
+        setRemainingSeconds(remaining);
+    };
+
+    calculateRemaining();
+
+    const interval = window.setInterval(
+        calculateRemaining,
+        1000
+    );
+
+    return () => window.clearInterval(interval);
+}, [booking.offerExpiresAt]);
+
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+
+    const expired = remainingSeconds <= 0;
+
+    return (
+        <div className="card border-0 shadow-sm border-start border-success border-4 mb-3">
+            <div className="card-body p-3 p-md-4">
+                <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                    <div>
+                        <span className="badge text-bg-success mb-2">
+                            NEW BOOKING REQUEST
+                        </span>
+
+                        <h5 className="fw-bold mb-1">
+                            {booking.service?.name ||
+                                booking.serviceName ||
+                                "Service Booking"}
+                        </h5>
+
+                        <small className="text-muted">
+                            Booking #
+                            {String(booking._id).slice(-6).toUpperCase()}
+                        </small>
+                    </div>
+
+                    <div className="text-end">
+                        <div className="small text-muted">
+                            Offer expires in
+                        </div>
+
+                        <div className={`fs-4 fw-bold ${remainingSeconds <= 30
+                            ? "text-danger"
+                            : "text-success"
+                            }`}>
+                            {minutes}:{String(seconds).padStart(2, "0")}
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div className="row g-3">
+                    <div className="col-12 col-md-6">
+                        <small className="text-muted d-block">
+                            Customer
+                        </small>
+                        <strong>
+                            {booking.user?.fullname ||
+                                booking.user?.name ||
+                                booking.fullname ||
+                                "Customer"}
+                        </strong>
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                        <small className="text-muted d-block">
+                            Booking Amount
+                        </small>
+                        <strong className="text-success fs-5">
+                            {formatMoney(
+                                booking.totalAmount ?? booking.price
+                            )}
+                        </strong>
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                        <small className="text-muted d-block">
+                            Booking Date
+                        </small>
+                        <strong>
+                            {formatDate(booking.bookingDate)}
+                        </strong>
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                        <small className="text-muted d-block">
+                            Booking Time
+                        </small>
+                        <strong>
+                            {booking.bookingTime || "—"}
+                        </strong>
+                    </div>
+
+                    <div className="col-12">
+                        <small className="text-muted d-block">
+                            Service Address
+                        </small>
+                        <strong className="text-break">
+                            {booking.address || "—"}
+                        </strong>
+                    </div>
+                </div>
+
+                <div className="alert alert-info small mt-3 mb-3">
+                    Accept this request before the timer expires.
+                    If you reject it or the offer expires, it will be
+                    forwarded to another eligible provider.
+                </div>
+
+                <div className="d-flex gap-2 flex-wrap">
+                    <button
+                        type="button"
+                        className="btn btn-success flex-grow-1"
+                        disabled={loading || expired}
+                        onClick={() => onAccept(booking._id)}
+                    >
+                        {loading ? "Processing..." : "Accept Booking"}
+                    </button>
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-danger flex-grow-1"
+                        disabled={loading || expired}
+                        onClick={() => onReject(booking._id)}
+                    >
+                        Reject
+                    </button>
+                </div>
+
+                {expired && (
+                    <small className="text-danger d-block mt-2">
+                        This offer has expired. Refreshing for new offers...
+                    </small>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/* ========================= INCOMING OFFERS SECTION ========================= */
+
+function IncomingOffersSection({
+    offers,
+    onAccept,
+    onReject,
+    actionId
+}) {
+    return (
+        <div className="container-fluid px-3 px-md-4 pt-4">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <small className="text-success fw-semibold">
+                        BOOKING REQUESTS
+                    </small>
+                    <h4 className="fw-bold mb-0 mt-1">
+                        Incoming Offers
+                    </h4>
+                </div>
+
+                <span className="badge text-bg-success">
+                    {offers.length} Available
+                </span>
+            </div>
+
+            {offers.length === 0 ? (
+                <div className="card border-0 shadow-sm">
+                    <div className="card-body text-center py-4">
+                        <div className="fs-2 mb-2">📭</div>
+                        <h6 className="fw-semibold">
+                            No incoming booking requests
+                        </h6>
+                        <p className="text-muted small mb-0">
+                            New requests matching your service categories
+                            will appear here automatically.
+                        </p>
+                    </div>
+                </div>
+            ) : (
+                offers.map((booking) => (
+                    <BookingOfferCard
+                        key={getBookingId(booking)}
+                        booking={booking}
+                        onAccept={onAccept}
+                        onReject={onReject}
+                        loading={actionId === getBookingId(booking)}
+                    />
+                ))
+            )}
+        </div>
+    );
+}
+
+
 /* ========================= MAIN PROVIDER DASHBOARD ========================= */
 
 export default function ServiceProviderPage() {
     const [activePage, setActivePage] = useState("overview");
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [availableOffers, setAvailableOffers] = useState([]);
+    const [offerActionId, setOfferActionId] = useState(null);
 
     const [provider, setProvider] = useState(null);
 
@@ -1799,8 +2022,7 @@ export default function ServiceProviderPage() {
                         );
 
                         showToast(
-                            `${newIds.length} new booking${
-                                newIds.length > 1 ? "s" : ""
+                            `${newIds.length} new booking${newIds.length > 1 ? "s" : ""
                             } received.`
                         );
                     }
@@ -1816,6 +2038,121 @@ export default function ServiceProviderPage() {
         },
         [showToast]
     );
+    /*
+ * GET /api/provider/bookings/available
+ */
+
+    const loadAvailableOffers = useCallback(async () => {
+        const response = await providerApi.get("/bookings/available");
+
+        setAvailableOffers(response.data?.bookings || []);
+    }, []);
+    /* ========================= ACCEPT INCOMING OFFER ========================= */
+
+    const acceptIncomingOffer = async (bookingId) => {
+        try {
+            setOfferActionId(bookingId);
+            setError("");
+
+            const response = await providerApi.put(
+                `/bookings/${bookingId}/accept`
+            );
+
+            // Remove the accepted offer from incoming requests.
+            setAvailableOffers((current) =>
+                current.filter(
+                    (booking) => getBookingId(booking) !== bookingId
+                )
+            );
+
+            showToast(
+                response.data?.message ||
+                "Booking accepted successfully."
+            );
+
+            // Move to the current booking page.
+            setActivePage("current");
+
+            // Refresh dashboard data without treating a refresh failure
+            // as an acceptance failure.
+            await Promise.allSettled([
+                loadAvailableOffers(),
+                loadMyBookings(false),
+                loadDashboard(),
+            ]);
+
+        } catch (error) {
+            console.error("Accept incoming offer error:", error);
+
+            if (!handleAuthError(error)) {
+                showToast(
+                    error.response?.data?.message ||
+                    "Unable to accept this booking. It may have expired."
+                );
+            }
+
+            try {
+                await loadAvailableOffers();
+            } catch (refreshError) {
+                console.error(
+                    "Unable to refresh incoming offers:",
+                    refreshError
+                );
+            }
+
+        } finally {
+            setOfferActionId(null);
+        }
+    };
+
+
+    /* ========================= REJECT INCOMING OFFER ========================= */
+
+    const rejectIncomingOffer = async (bookingId) => {
+        try {
+            setOfferActionId(bookingId);
+            setError("");
+
+            const response = await providerApi.put(
+                `/bookings/${bookingId}/reject`
+            );
+
+            setAvailableOffers((current) =>
+                current.filter(
+                    (booking) => getBookingId(booking) !== bookingId
+                )
+            );
+
+            showToast(
+                response.data?.message ||
+                "Booking rejected. It will be offered to another provider."
+            );
+
+            await loadAvailableOffers();
+
+        } catch (error) {
+            console.error("Reject incoming offer error:", error);
+
+            if (!handleAuthError(error)) {
+                showToast(
+                    error.response?.data?.message ||
+                    "Unable to reject this booking."
+                );
+            }
+
+            try {
+                await loadAvailableOffers();
+            } catch (refreshError) {
+                console.error(
+                    "Unable to refresh incoming offers:",
+                    refreshError
+                );
+            }
+
+        } finally {
+            setOfferActionId(null);
+        }
+    };
 
     const loadAllProviderData = useCallback(async () => {
         try {
@@ -1827,6 +2164,8 @@ export default function ServiceProviderPage() {
                     providerApi.get("/me"),
                     providerApi.get("/availability"),
                 ]);
+
+
 
             const providerData =
                 meResponse.data?.provider || meResponse.data;
@@ -1842,6 +2181,7 @@ export default function ServiceProviderPage() {
             await Promise.all([
                 loadDashboard(),
                 loadMyBookings(false),
+                loadAvailableOffers(),
             ]);
 
             firstLoadRef.current = false;
@@ -1861,6 +2201,7 @@ export default function ServiceProviderPage() {
         handleAuthError,
         loadDashboard,
         loadMyBookings,
+        loadAvailableOffers,
     ]);
 
     useEffect(() => {
@@ -1871,10 +2212,15 @@ export default function ServiceProviderPage() {
      * Refresh bookings and dashboard every 10 seconds.
      */
 
+    /*
+ * Refresh incoming offers, bookings and dashboard every 10 seconds.
+ */
+
     useEffect(() => {
         const interval = window.setInterval(async () => {
             try {
                 await Promise.all([
+                    loadAvailableOffers(),
                     loadMyBookings(true),
                     loadDashboard(),
                 ]);
@@ -1888,6 +2234,7 @@ export default function ServiceProviderPage() {
         return () => window.clearInterval(interval);
     }, [
         handleAuthError,
+        loadAvailableOffers,
         loadMyBookings,
         loadDashboard,
     ]);
@@ -2188,6 +2535,16 @@ export default function ServiceProviderPage() {
                             window.innerWidth >= 992 ? 250 : 0,
                     }}
                 >
+                    {/* INCOMING BOOKING OFFERS */}
+
+                    {availability && (
+                        <IncomingOffersSection
+                            offers={availableOffers}
+                            onAccept={acceptIncomingOffer}
+                            onReject={rejectIncomingOffer}
+                            actionId={offerActionId}
+                        />
+                    )}
                     {activePage === "overview" && (
                         <Overview
                             providerName={providerName}

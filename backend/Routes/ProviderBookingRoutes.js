@@ -1,32 +1,56 @@
+
 const express = require("express");
 const router = express.Router();
 
 const providerAuthMiddleware = require("../Middlewares/ProviderAuthMiddleware");
 
+// Existing booking lifecycle controllers
 const {
-    getAvailableBookings,
-    acceptBooking,
     getMyBookings,
     updateBookingStatus,
     verifyStartOTP,
     verifyCompletionOTP
 } = require("../Controllers/ProviderBookingController");
 
-// Available bookings
+// Phase 3 dispatch controllers
+const {
+    getAvailableBookings,
+    acceptBooking,
+    rejectBooking
+} = require("../Controllers/ProviderDispatchController");
+
+
+// ========================================
+// PHASE 3: PROVIDER DISPATCH
+// ========================================
+
+// Get booking offers assigned to this provider
 router.get(
     "/available",
     providerAuthMiddleware,
     getAvailableBookings
 );
 
-// Accept booking / update billing
+// Accept an incoming booking offer
 router.put(
     "/:bookingId/accept",
     providerAuthMiddleware,
     acceptBooking
 );
 
-// Provider's bookings
+// Reject an incoming booking offer
+router.put(
+    "/:bookingId/reject",
+    providerAuthMiddleware,
+    rejectBooking
+);
+
+
+// ========================================
+// EXISTING PROVIDER BOOKING MANAGEMENT
+// ========================================
+
+// Get provider's accepted and assigned bookings
 router.get(
     "/my-bookings",
     providerAuthMiddleware,
@@ -47,7 +71,7 @@ router.put(
     verifyCompletionOTP
 );
 
-// Other status updates (currently cancellation only)
+// Cancel booking
 router.put(
     "/:bookingId/status",
     providerAuthMiddleware,

@@ -20,6 +20,8 @@ const verifyToken = require("./Middlewares/AuthMiddlewares");
 const { ServicesModel } = require('./model/ServicesModel')
 const { BookingModel } = require('./model/BookingMdel')
 const ProviderModel = require("./model/ProviderModel");
+const { dispatchBooking } = require("./util/bookingDispatch");
+
 
 const {
     generateOTP,
@@ -224,9 +226,9 @@ app.get('/allservices', async (req, res) => {
 
 
 
+
 app.post("/newbooking", verifyToken, async (req, res) => {
     try {
-        // 1. Fetch the actual service from MongoDB
         const service = await ServicesModel.findById(req.body.service);
 
         if (!service) {
@@ -236,11 +238,9 @@ app.post("/newbooking", verifyToken, async (req, res) => {
             });
         }
 
-        // 2. Get and normalize the service category
-        const normalizeCategory = (category) =>
-            String(category || "").trim().toLowerCase();
-
-        const serviceCategory = normalizeCategory(service.category);
+        const serviceCategory = String(service.category || "")
+            .trim()
+            .toLowerCase();
 
         if (!serviceCategory) {
             return res.status(400).json({
@@ -249,69 +249,49 @@ app.post("/newbooking", verifyToken, async (req, res) => {
             });
         }
 
-        // 3. Find verified and available providers
-        const availableProviders = await ProviderModel.find({
-            isAvailable: true,
-            isVerified: true
-        }).select("_id name categories");
+        const quantity = Math.max(1, Number(req.body.quantity) || 1);
 
-        // 4. Filter providers by matching category
-        const eligibleProviders = availableProviders.filter((provider) => {
-            return Array.isArray(provider.categories) &&
-                provider.categories.some((category) =>
-                    normalizeCategory(category) === serviceCategory
-                );
-        });
+        if (!Number.isFinite(quantity)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service quantity"
+            });
+        }
 
-        // 5. Select an eligible provider
-        const provider = eligibleProviders.length > 0
-            ? eligibleProviders[0]
-            : null;
-
-        // 6. Generate Start Service OTP
-        const startOTP = generateOTP();
-
-        // OTP expiry = booking date/time + 4 hours
-        const otpExpiry = calculateOtpExpiry(
-            req.body.bookingDate,
-            req.body.bookingTime
-        );
-
-        // 7. Create booking
+        // Create the booking without assigning a provider.
+        // Dispatch will offer it to an eligible provider.
         const newBooking = new BookingModel({
             user: req.userId,
 
             service: service._id,
-            provider: provider ? provider._id : null,
+            provider: null,
 
-            // Use service name from database
             serviceName: service.name,
-
             bookingTime: req.body.bookingTime,
             bookingDate: req.body.bookingDate,
 
-            quantity: req.body.quantity || 1,
+            quantity,
             price: req.body.price,
             totalAmount: req.body.totalAmount,
 
             phoneNo: req.body.phoneNo,
             address: req.body.address,
 
-            // Booking lifecycle status
-            status: provider ? "accepted" : "pending",
+            status: "pending",
+            assignmentStatus: "searching",
 
-            // Provider assignment status
-            assignmentStatus: provider ? "assigned" : "unassigned",
+            offeredProvider: null,
+            offerExpiresAt: null,
+            rejectedProviders: [],
 
             paymentStatus: req.body.paymentStatus || "pending",
 
-            // Start OTP security fields
-            startOtpHash: hashOTP(startOTP),
-            startOtpEncrypted: encryptOTP(startOTP),
-            startOtpExpiresAt: otpExpiry,
+            // OTP is generated only after a provider accepts.
+            startOtpHash: null,
+            startOtpEncrypted: null,
+            startOtpExpiresAt: null,
             startOtpVerified: false,
 
-            // Completion OTP initially unavailable
             completionOtpHash: null,
             completionOtpEncrypted: null,
             completionOtpExpiresAt: null,
@@ -320,41 +300,31 @@ app.post("/newbooking", verifyToken, async (req, res) => {
 
         await newBooking.save();
 
-        // 8. Prepare a safe booking response
-        const bookingResponse = newBooking.toObject();
+        // Immediately attempt to offer this booking.
+        await dispatchBooking(newBooking._id);
 
-        delete bookingResponse.startOtpHash;
-        delete bookingResponse.startOtpEncrypted;
-        delete bookingResponse.startOtpExpiresAt;
+        const updatedBooking = await BookingModel.findById(newBooking._id);
 
-        delete bookingResponse.completionOtpHash;
-        delete bookingResponse.completionOtpEncrypted;
-        delete bookingResponse.completionOtpExpiresAt;
-
-        // 9. Send response
         return res.status(201).json({
             success: true,
+            message: updatedBooking.assignmentStatus === "offered"
+                ? "Booking created. An offer has been sent to an eligible provider."
+                : "Booking created. We are searching for an available provider.",
 
-            message: provider
-                ? "Booking created and assigned to an eligible provider"
-                : "Booking created successfully. We are looking for an eligible provider.",
-
-            booking: bookingResponse,
-
-            // Only provide OTP immediately when a provider is assigned
-            startOTP: provider ? startOTP : null
+            booking: updatedBooking
         });
 
     } catch (error) {
-        console.error("Booking Error:", error);
+        console.error("New Booking Error:", error);
 
         return res.status(500).json({
             success: false,
-            message: "Error saving booking",
+            message: "Error creating booking",
             error: error.message
         });
     }
 });
+
 
 
 
