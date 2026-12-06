@@ -52,27 +52,27 @@ const BookingSchema = new Schema(
       required: true,
     },
     assignmentStatus: {
-        type: String,
-        enum: [
-            "searching",
-            "offered",
-            "assigned",
-            "unassigned"
-        ],
-        default: "searching"
+      type: String,
+      enum: [
+        "searching",
+        "offered",
+        "assigned",
+        "unassigned"
+      ],
+      default: "searching"
     },
     offeredProvider: {
-        type: Schema.Types.ObjectId,
-        ref: "Provider"
+      type: Schema.Types.ObjectId,
+      ref: "Provider"
     },
 
     offerExpiresAt: Date,
 
     rejectedProviders: [
-        {
-            type: Schema.Types.ObjectId,
-            ref: "Provider"
-        }
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Provider"
+      }
     ],
 
     status: {
@@ -144,7 +144,25 @@ const BookingSchema = new Schema(
     completionOtpVerified: {
       type: Boolean,
       default: false
-    }
+    },
+    commissionRate: {
+      type: Number,
+      default: null,
+      min: 0,
+      max: 100
+    },
+
+    platformCommission: {
+      type: Number,
+      default: null,
+      min: 0
+    },
+
+    providerEarnings: {
+      type: Number,
+      default: null,
+      min: 0
+    },
   },
   { timestamps: true }
 );

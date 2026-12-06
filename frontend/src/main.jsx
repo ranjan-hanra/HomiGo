@@ -1,9 +1,8 @@
 
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom"
 
-import "./index.css";
-
+import "./styles/responsive.css";
 import Navbar from "./landing_Page/Navbar.jsx";
 import Footer from "./landing_Page/Footer.jsx";
 

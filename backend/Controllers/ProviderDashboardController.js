@@ -1,11 +1,22 @@
 
 const { BookingModel } = require("../model/BookingMdel");
 
+const getProviderEarnings = (booking) => {
+    // Use the saved commission snapshot for newer bookings.
+    if (booking.providerEarnings !== null &&
+        booking.providerEarnings !== undefined) {
+        return Number(booking.providerEarnings);
+    }
+
+    // Fallback for older bookings without commission fields.
+    return Math.floor(Number(booking.totalAmount || 0) * 0.9);
+};
+
 const getProviderDashboard = async (req, res) => {
     try {
         const providerId = req.provider._id;
 
-        // Only bookings assigned to this provider
+        // Only bookings assigned to this provider.
         const bookings = await BookingModel.find({
             provider: providerId,
             assignmentStatus: "assigned"
@@ -30,13 +41,33 @@ const getProviderDashboard = async (req, res) => {
                 booking.status === "upcoming"
         ).length;
 
-        const totalEarnings = bookings
-            .filter(booking => booking.status === "completed")
-            .reduce(
-                (total, booking) =>
-                    total + Number(booking.totalAmount || 0),
-                0
-            );
+        // Completed and paid bookings only.
+        const paidCompletedBookings = bookings.filter(
+            booking =>
+                booking.status === "completed" &&
+                booking.paymentStatus === "paid"
+        );
+
+        // Completed bookings awaiting payment.
+        const pendingPaymentBookings = bookings.filter(
+            booking =>
+                booking.status === "completed" &&
+                booking.paymentStatus === "pending"
+        );
+
+        // Provider's realized earnings.
+        const totalEarnings = paidCompletedBookings.reduce(
+            (total, booking) =>
+                total + getProviderEarnings(booking),
+            0
+        );
+
+        // Provider's earnings awaiting payment.
+        const pendingPayment = pendingPaymentBookings.reduce(
+            (total, booking) =>
+                total + getProviderEarnings(booking),
+            0
+        );
 
         const recentBookings = bookings
             .slice(0, 5)
@@ -52,7 +83,24 @@ const getProviderDashboard = async (req, res) => {
                 bookingDate: booking.bookingDate,
                 bookingTime: booking.bookingTime,
                 totalAmount: booking.totalAmount,
-                status: booking.status
+                status: booking.status,
+                paymentStatus: booking.paymentStatus
+            }));
+
+        // Recent earnings show only completed and paid bookings.
+        const recentEarnings = paidCompletedBookings
+            .slice(0, 5)
+            .map(booking => ({
+                id: booking._id,
+                serviceName: booking.serviceName,
+
+                customerName:
+                    booking.user?.fullname ||
+                    booking.user?.name ||
+                    "Customer",
+
+                bookingDate: booking.bookingDate,
+                providerEarnings: getProviderEarnings(booking)
             }));
 
         return res.status(200).json({
@@ -63,10 +111,12 @@ const getProviderDashboard = async (req, res) => {
                 pendingBookings,
                 completedBookings,
                 upcomingBookings,
-                totalEarnings
+                totalEarnings,
+                pendingPayment
             },
 
-            recentBookings
+            recentBookings,
+            recentEarnings
         });
 
     } catch (error) {

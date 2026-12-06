@@ -1,17 +1,17 @@
+
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import axios from "axios";
 
 import "./Navbar.css";
-import axios from "axios";
 
 function Navbar() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    // User will come ONLY from backend
     const [user, setUser] = useState(null);
-
     const [showProfile, setShowProfile] = useState(false);
+    const [showMenu, setShowMenu] = useState(false);
 
     // =========================
     // GET USER PROFILE
@@ -25,14 +25,7 @@ function Navbar() {
                 }
             );
 
-            console.log("Profile response:", response.data);
-
-            // Supports both:
-            // { fullname, email }
-            // and
-            // { user: { fullname, email } }
             const profileData = response.data.user || response.data;
-
             setUser(profileData);
 
         } catch (error) {
@@ -45,18 +38,24 @@ function Navbar() {
         }
     };
 
-    // Fetch profile whenever route changes.
-    // This also runs after login when user is redirected.
+    // Fetch profile whenever route changes
     useEffect(() => {
         getProfile();
     }, [location.pathname]);
 
+    // Close menus when route changes
+    useEffect(() => {
+        setShowMenu(false);
+        setShowProfile(false);
+    }, [location.pathname]);
 
-    // Get initials from full name
+    // =========================
+    // GET INITIALS
+    // =========================
     const getInitials = (fullname) => {
         if (!fullname) return "";
 
-        const nameParts = fullname.trim().split(" ");
+        const nameParts = fullname.trim().split(/\s+/);
 
         if (nameParts.length === 1) {
             return nameParts[0].charAt(0).toUpperCase();
@@ -67,7 +66,6 @@ function Navbar() {
             nameParts[1].charAt(0).toUpperCase()
         );
     };
-
 
     // =========================
     // LOGOUT
@@ -87,310 +85,228 @@ function Navbar() {
 
         setUser(null);
         setShowProfile(false);
+        setShowMenu(false);
+
         navigate("/");
     };
 
+    // =========================
+    // NAVIGATION HELPERS
+    // =========================
+    const isActive = (path) => location.pathname === path;
+
+    const closeMenu = () => {
+        setShowMenu(false);
+        setShowProfile(false);
+    };
 
     return (
-        <>
-            <nav
-                className="navbar navbar-expand-lg navbar-light bg-light border-bottom fixed-top"
-                style={{
-                    height: "90px",
-                    padding: "0",
-                    zIndex: 1030,
-                }}
-            >
-                <div
-                    className="container px-2"
-                    style={{
-                        height: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                    }}
+        <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom homigo-navbar fixed-top">
+
+            <div className="container homigo-navbar-container">
+
+                {/* =========================
+                    LOGO
+                ========================= */}
+                <Link
+                    className="navbar-brand homigo-navbar-brand"
+                    to="/"
+                    onClick={closeMenu}
                 >
+                    <img
+                        src="/media/images/HomiGoLogo.png"
+                        alt="HomiGo"
+                    />
+                </Link>
 
-                    {/* Logo */}
-                    <Link
-                        className="navbar-brand"
-                        to="/"
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            margin: "0",
-                        }}
-                    >
-                        <img
-                            src="/media/images/HomiGoLogo.png"
-                            alt="logo"
-                            style={{
-                                width: "140px",
-                                height: "auto",
-                                display: "block",
-                            }}
-                        />
-                    </Link>
+                {/* =========================
+                    MOBILE MENU BUTTON
+                ========================= */}
+                <button
+                    className="navbar-toggler homigo-navbar-toggler"
+                    type="button"
+                    onClick={() => {
+                        setShowMenu((prev) => !prev);
+                        setShowProfile(false);
+                    }}
+                    aria-label="Toggle navigation"
+                    aria-expanded={showMenu}
+                    aria-controls="homigoNavbarMenu"
+                >
+                    <span className="navbar-toggler-icon"></span>
+                </button>
 
-                    <div
-                        className="collapse navbar-collapse justify-content-end"
-                        id="navbarSupportedContent"
-                    >
-                        <ul
-                            className="navbar-nav gap-3"
-                            style={{
-                                alignItems: "center",
-                            }}
-                        >
+                {/* =========================
+                    NAVIGATION MENU
+                ========================= */}
+                <div
+                    id="homigoNavbarMenu"
+                    className={`navbar-collapse homigo-navbar-menu ${
+                        showMenu ? "show" : ""
+                    }`}
+                >
+                    <ul className="navbar-nav homigo-navbar-links">
 
-                            {/* Services */}
+                        {/* SERVICES */}
+                        <li className="nav-item">
+                            <Link
+                                className={`nav-link ${
+                                    isActive("/services")
+                                        ? "active-nav"
+                                        : ""
+                                }`}
+                                to="/services"
+                                onClick={closeMenu}
+                            >
+                                Services
+                            </Link>
+                        </li>
+
+                        {/* CAREERS */}
+                        <li className="nav-item">
+                            <Link
+                                className={`nav-link ${
+                                    isActive("/careers")
+                                        ? "active-nav"
+                                        : ""
+                                }`}
+                                to="/careers"
+                                onClick={closeMenu}
+                            >
+                                Careers
+                            </Link>
+                        </li>
+
+                        {/* MY BOOKINGS */}
+                        {user && (
                             <li className="nav-item">
                                 <Link
                                     className={`nav-link ${
-                                        location.pathname === "/services"
+                                        isActive("/mybookings")
                                             ? "active-nav"
                                             : ""
                                     }`}
-                                    to="/services"
+                                    to="/mybookings"
+                                    onClick={closeMenu}
                                 >
-                                    Services
+                                    My Bookings
                                 </Link>
                             </li>
+                        )}
 
-                            {/* Careers */}
-                            <li className="nav-item">
+                        {/* SUPPORT */}
+                        <li className="nav-item">
+                            <Link
+                                className={`nav-link ${
+                                    isActive("/support")
+                                        ? "active-nav"
+                                        : ""
+                                }`}
+                                to="/support"
+                                onClick={closeMenu}
+                            >
+                                Support
+                            </Link>
+                        </li>
+
+                        {/* =========================
+                            LOGGED OUT
+                        ========================= */}
+                        {!user && (
+                            <li className="homigo-auth-links">
+
                                 <Link
-                                    className={`nav-link ${
-                                        location.pathname === "/careers"
-                                            ? "active-nav"
-                                            : ""
-                                    }`}
-                                    to="/careers"
+                                    className="homigo-login-btn"
+                                    to="/login"
+                                    onClick={closeMenu}
                                 >
-                                    Careers
+                                    Login
                                 </Link>
-                            </li>
 
-                            {/* My Bookings */}
-                            {user && (
-                                <li className="nav-item">
-                                    <Link
-                                        className={`nav-link ${
-                                            location.pathname === "/mybookings"
-                                                ? "active-nav"
-                                                : ""
-                                        }`}
-                                        to="/mybookings"
-                                    >
-                                        My Bookings
-                                    </Link>
-                                </li>
-                            )}
-
-                            {/* Support */}
-                            <li className="nav-item">
                                 <Link
-                                    className={`nav-link ${
-                                        location.pathname === "/support"
-                                            ? "active-nav"
-                                            : ""
-                                    }`}
-                                    to="/support"
+                                    className="homigo-signup-btn"
+                                    to="/signup"
+                                    onClick={closeMenu}
                                 >
-                                    Support
+                                    Sign Up
                                 </Link>
+
                             </li>
+                        )}
 
+                        {/* =========================
+                            LOGGED IN
+                        ========================= */}
+                        {user && (
+                            <li className="nav-item homigo-profile-item">
 
-                            {/* ========================= */}
-                            {/* LOGGED OUT */}
-                            {/* ========================= */}
-
-                            {!user && (
-                                <>
-                                    {/* Login */}
-                                    <li
-                                        className="nav-item login"
-                                        style={{
-                                            border: "1px solid grey",
-                                            borderRadius: "8px",
-                                        }}
-                                    >
-                                        <Link
-                                            className="nav-link"
-                                            to="/login"
-                                            style={{
-                                                padding: "8px 16px",
-                                            }}
-                                        >
-                                            Login
-                                        </Link>
-                                    </li>
-
-                                    {/* Sign Up */}
-                                    <li
-                                        className="nav-item signup"
-                                        style={{
-                                            border: "1px solid #00BFA6",
-                                            borderRadius: "8px",
-                                            backgroundColor: "#00BFA6",
-                                        }}
-                                    >
-                                        <Link
-                                            className="nav-link text-white"
-                                            to="/signup"
-                                            style={{
-                                                padding: "8px 16px",
-                                            }}
-                                        >
-                                            Sign Up
-                                        </Link>
-                                    </li>
-
-                                    
-                                </>
-                            )}
-
-
-                            {/* ========================= */}
-                            {/* LOGGED IN */}
-                            {/* ========================= */}
-
-                            {user && (
-                                <li
-                                    className="nav-item position-relative"
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                    }}
+                                {/* PROFILE BUTTON */}
+                                <button
+                                    type="button"
+                                    className="homigo-profile-trigger"
+                                    onClick={() =>
+                                        setShowProfile((prev) => !prev)
+                                    }
+                                    aria-expanded={showProfile}
                                 >
+                                    <span className="homigo-profile-avatar">
+                                        {getInitials(user.fullname)}
+                                    </span>
 
-                                    {/* Profile Button */}
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setShowProfile(!showProfile)
-                                        }
-                                        style={{
-                                            border: "none",
-                                            background: "transparent",
-                                            display: "flex",
-                                            alignItems: "center",
-                                            gap: "10px",
-                                            cursor: "pointer",
-                                            padding: "4px",
-                                        }}
-                                    >
+                                    <span className="homigo-profile-name">
+                                        {user.fullname}
+                                    </span>
 
-                                        {/* Profile Circle */}
-                                        <span
-                                            style={{
-                                                width: "42px",
-                                                height: "42px",
-                                                borderRadius: "50%",
-                                                backgroundColor: "#00BFA6",
-                                                color: "white",
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                fontWeight: "600",
-                                                fontSize: "15px",
-                                            }}
-                                        >
-                                            {getInitials(user.fullname)}
-                                        </span>
+                                    <span className="homigo-profile-arrow">
+                                        {showProfile ? "▲" : "▼"}
+                                    </span>
+                                </button>
 
-                                        {/* Full Name */}
-                                        <span
-                                            style={{
-                                                fontWeight: "500",
-                                                color: "#333",
-                                            }}
-                                        >
-                                            {user.fullname}
-                                        </span>
+                                {/* PROFILE DROPDOWN */}
+                                {showProfile && (
+                                    <div className="homigo-profile-dropdown">
 
-                                        <span style={{ fontSize: "12px" }}>
-                                            ▼
-                                        </span>
-
-                                    </button>
-
-
-                                    {/* Profile Dropdown */}
-                                    {showProfile && (
-                                        <div
-                                            style={{
-                                                position: "absolute",
-                                                top: "55px",
-                                                right: "0",
-                                                width: "230px",
-                                                backgroundColor: "white",
-                                                borderRadius: "10px",
-                                                boxShadow:
-                                                    "0 5px 20px rgba(0,0,0,0.15)",
-                                                padding: "15px",
-                                                zIndex: 2000,
-                                            }}
-                                        >
-
-                                            {/* User Info */}
-                                            <div
-                                                style={{
-                                                    paddingBottom: "12px",
-                                                    borderBottom:
-                                                        "1px solid #eee",
-                                                }}
-                                            >
-                                                <div
-                                                    style={{
-                                                        fontWeight: "600",
-                                                    }}
-                                                >
-                                                    {user.fullname}
-                                                </div>
-
-                                                <small className="text-secondary">
-                                                    {user.email}
-                                                </small>
+                                        {/* USER INFORMATION */}
+                                        <div className="homigo-profile-info">
+                                            <div className="homigo-profile-fullname">
+                                                {user.fullname}
                                             </div>
 
-
-                                            {/* Profile */}
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setShowProfile(false);
-                                                    navigate("/myprofile");
-                                                }}
-                                                className="btn btn-light w-100 mt-3"
-                                            >
-                                                My Profile
-                                            </button>
-
-
-                                            {/* Logout */}
-                                            <button
-                                                type="button"
-                                                onClick={handleLogout}
-                                                className="btn btn-outline-danger w-100 mt-2"
-                                            >
-                                                Logout
-                                            </button>
-
+                                            <small>{user.email}</small>
                                         </div>
-                                    )}
 
-                                </li>
-                            )}
+                                        {/* MY PROFILE */}
+                                        <button
+                                            type="button"
+                                            className="btn btn-light w-100 mt-3"
+                                            onClick={() => {
+                                                closeMenu();
+                                                navigate("/myprofile");
+                                            }}
+                                        >
+                                            My Profile
+                                        </button>
 
-                        </ul>
-                    </div>
+                                        {/* LOGOUT */}
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-danger w-100 mt-2"
+                                            onClick={handleLogout}
+                                        >
+                                            Logout
+                                        </button>
+
+                                    </div>
+                                )}
+
+                            </li>
+                        )}
+
+                    </ul>
                 </div>
-            </nav>
 
-            {/* Space for fixed navbar */}
-            <div style={{ height: "30px" }}></div>
-        </>
+            </div>
+        </nav>
     );
 }
 

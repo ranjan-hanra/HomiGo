@@ -8,6 +8,14 @@ const adminApi = axios.create({
     withCredentials: true,
 });
 
+const formatCurrency = (amount) => {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0,
+    }).format(amount || 0);
+};
+
 function Admin() {
     const { admin } = useOutletContext();
 
@@ -16,6 +24,8 @@ function Admin() {
         totalProviders: 0,
         totalCustomers: 0,
         totalRevenue: 0,
+        platformProfit: 0,
+        providerEarnings: 0,
     });
 
     const [statsError, setStatsError] = useState("");
@@ -79,6 +89,7 @@ function Admin() {
             {/* Statistics cards */}
             <div className="admin-stats-grid">
 
+                {/* Total Bookings */}
                 <div className="admin-stat-card">
                     <div className="admin-stat-icon blue">
                         <i className="fa-solid fa-calendar-check"></i>
@@ -91,6 +102,7 @@ function Admin() {
                     </div>
                 </div>
 
+                {/* Total Providers */}
                 <div className="admin-stat-card">
                     <div className="admin-stat-icon green">
                         <i className="fa-solid fa-user-tie"></i>
@@ -103,6 +115,7 @@ function Admin() {
                     </div>
                 </div>
 
+                {/* Total Customers */}
                 <div className="admin-stat-card">
                     <div className="admin-stat-icon purple">
                         <i className="fa-solid fa-users"></i>
@@ -115,6 +128,7 @@ function Admin() {
                     </div>
                 </div>
 
+                {/* Total Revenue */}
                 <div className="admin-stat-card">
                     <div className="admin-stat-icon orange">
                         <i className="fa-solid fa-indian-rupee-sign"></i>
@@ -122,14 +136,34 @@ function Admin() {
 
                     <div>
                         <p>Total Revenue</p>
-                        <h3>
-                            {new Intl.NumberFormat("en-IN", {
-                                style: "currency",
-                                currency: "INR",
-                                maximumFractionDigits: 0,
-                            }).format(stats.totalRevenue)}
-                        </h3>
-                        <small>Completed and paid bookings</small>
+                        <h3>{formatCurrency(stats.totalRevenue)}</h3>
+                        <small>Gross completed and paid bookings</small>
+                    </div>
+                </div>
+
+                {/* Platform Profit */}
+                <div className="admin-stat-card">
+                    <div className="admin-stat-icon green">
+                        <i className="fa-solid fa-wallet"></i>
+                    </div>
+
+                    <div>
+                        <p>Platform Profit</p>
+                        <h3>{formatCurrency(stats.platformProfit)}</h3>
+                        <small>HomiGo's 10% commission</small>
+                    </div>
+                </div>
+
+                {/* Provider Earnings */}
+                <div className="admin-stat-card">
+                    <div className="admin-stat-icon blue">
+                        <i className="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+
+                    <div>
+                        <p>Provider Earnings</p>
+                        <h3>{formatCurrency(stats.providerEarnings)}</h3>
+                        <small>Provider share from paid bookings</small>
                     </div>
                 </div>
 

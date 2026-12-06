@@ -269,8 +269,9 @@ function Sidebar({
     return (
         <>
             <aside
-                className={`bg-white border-end position-fixed top-0 bottom-0 start-0 z-3 ${open ? "d-block" : "d-none"
-                    } d-lg-block`}
+                className={`bg-white border-end position-fixed top-0 bottom-0 start-0 z-3 ${
+                    open ? "d-block" : "d-none"
+                } d-lg-block`}
                 style={{ width: 250 }}
             >
                 <div className="d-flex flex-column h-100 p-3">
@@ -333,10 +334,11 @@ function Sidebar({
                             <button
                                 key={item.id}
                                 type="button"
-                                className={`nav-link text-start d-flex align-items-center gap-3 ${activePage === item.id
-                                    ? "active"
-                                    : "text-dark"
-                                    }`}
+                                className={`nav-link text-start d-flex align-items-center gap-3 ${
+                                    activePage === item.id
+                                        ? "active"
+                                        : "text-dark"
+                                }`}
                                 onClick={() => goTo(item.id)}
                             >
                                 <span>{item.icon}</span>
@@ -418,10 +420,11 @@ function Topbar({
                             onClick={toggleAvailability}
                         >
                             <span
-                                className={`badge ${availability
-                                    ? "text-bg-success"
-                                    : "text-bg-secondary"
-                                    }`}
+                                className={`badge ${
+                                    availability
+                                        ? "text-bg-success"
+                                        : "text-bg-secondary"
+                                }`}
                             >
                                 {availability
                                     ? "Available"
@@ -469,9 +472,7 @@ function Topbar({
                                         <>
                                             <small className="text-muted d-block mb-2">
                                                 You have {currentBookings.length} current booking
-                                                {currentBookings.length > 1
-                                                    ? "s"
-                                                    : ""}.
+                                                {currentBookings.length > 1 ? "s" : ""}.
                                             </small>
 
                                             {currentBookings
@@ -531,6 +532,7 @@ function Overview({
 }) {
     const stats = dashboard?.stats || {};
     const recentBookings = dashboard?.recentBookings || [];
+    const recentEarnings = dashboard?.recentEarnings || [];
 
     const firstName = (providerName || "Provider").split(" ")[0];
 
@@ -547,7 +549,7 @@ function Overview({
                     </h1>
 
                     <p className="text-muted mb-0">
-                        Here is your booking overview.
+                        Here is your booking and earnings overview.
                     </p>
                 </div>
 
@@ -560,12 +562,19 @@ function Overview({
                 </button>
             </div>
 
+            {/* DASHBOARD STATISTICS */}
+
             <div className="row g-3 mb-4">
                 {[
                     [
                         "Total Earnings",
                         formatMoney(stats.totalEarnings),
-                        "Completed bookings",
+                        "Completed and paid bookings",
+                    ],
+                    [
+                        "Pending Payment",
+                        formatMoney(stats.pendingPayment),
+                        "Completed bookings awaiting payment",
                     ],
                     [
                         "Total Bookings",
@@ -584,7 +593,7 @@ function Overview({
                     ],
                 ].map(([label, value, sub]) => (
                     <div
-                        className="col-12 col-sm-6 col-xl-3"
+                        className="col-12 col-sm-6 col-xl-4"
                         key={label}
                     >
                         <div className="card border-0 shadow-sm h-100">
@@ -646,6 +655,66 @@ function Overview({
                     </div>
                 )}
             </Card>
+
+            {/* RECENT EARNINGS */}
+
+            <Card
+                title="Recent Earnings"
+                action={
+                    <span className="badge text-bg-success">
+                        {recentEarnings.length} Recent
+                    </span>
+                }
+                className="mb-4"
+            >
+                {recentEarnings.length === 0 ? (
+                    <div className="text-center py-4">
+                        <div className="fs-2 mb-2">₹</div>
+
+                        <h6 className="fw-semibold">
+                            No earnings yet
+                        </h6>
+
+                        <p className="text-muted small mb-0">
+                            Your earnings will appear here after a booking
+                            is completed and its payment is marked as paid.
+                        </p>
+                    </div>
+                ) : (
+                    recentEarnings.map((earning) => (
+                        <div
+                            key={earning.id}
+                            className="d-flex justify-content-between align-items-center gap-3 border-bottom py-3"
+                        >
+                            <div className="min-w-0">
+                                <div className="fw-semibold text-truncate">
+                                    {earning.serviceName}
+                                </div>
+
+                                <small className="text-muted d-block">
+                                    {earning.customerName}
+                                </small>
+
+                                <small className="text-muted">
+                                    {formatDate(earning.bookingDate)}
+                                </small>
+                            </div>
+
+                            <div className="text-end flex-shrink-0">
+                                <div className="fw-bold text-success">
+                                    +{formatMoney(earning.providerEarnings)}
+                                </div>
+
+                                <small className="text-muted">
+                                    Earned
+                                </small>
+                            </div>
+                        </div>
+                    ))
+                )}
+            </Card>
+
+            {/* CURRENT AND RECENT BOOKINGS */}
 
             <div className="row g-3">
                 <div className="col-12 col-xl-7">
@@ -895,8 +964,15 @@ function CurrentBookingCard({
                                 onChange={(event) =>
                                     setAmount(event.target.value)
                                 }
+                                disabled={booking.status === "completed"}
                             />
                         </div>
+
+                        {booking.status === "completed" && (
+                            <small className="text-muted">
+                                Amount is locked after completion.
+                            </small>
+                        )}
                     </div>
 
                     <div className="col-12 col-md-6">
@@ -1432,8 +1508,6 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
                 </div>
             ) : (
                 <div className="row g-4">
-                    {/* PERSONAL INFORMATION */}
-
                     <div className="col-12 col-xl-6">
                         <div className="card border-0 shadow-sm rounded-4 h-100">
                             <div className="card-body p-4">
@@ -1489,8 +1563,6 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
                                         Contact your administrator if you need to change your email.
                                     </div>
                                 </div>
-
-                                {/* ASSIGNED CATEGORIES IN PROFILE */}
 
                                 <div className="mb-4">
                                     <label className="form-label small fw-semibold">
@@ -1563,8 +1635,6 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
                             </div>
                         </div>
                     </div>
-
-                    {/* CHANGE PASSWORD */}
 
                     <div className="col-12 col-xl-6">
                         <div className="card border-0 shadow-sm rounded-4 h-100">
@@ -1673,45 +1743,44 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
     );
 }
 
-
 /* ========================= INCOMING BOOKING OFFER ========================= */
 
 function BookingOfferCard({ booking, onAccept, onReject, loading }) {
     const [remainingSeconds, setRemainingSeconds] = useState(0);
 
     useEffect(() => {
-    const calculateRemaining = () => {
-        if (!booking.offerExpiresAt) {
-            setRemainingSeconds(0);
-            return;
-        }
+        const calculateRemaining = () => {
+            if (!booking.offerExpiresAt) {
+                setRemainingSeconds(0);
+                return;
+            }
 
-        const expiry = new Date(
-            booking.offerExpiresAt
-        ).getTime();
+            const expiry = new Date(
+                booking.offerExpiresAt
+            ).getTime();
 
-        if (!Number.isFinite(expiry)) {
-            setRemainingSeconds(0);
-            return;
-        }
+            if (!Number.isFinite(expiry)) {
+                setRemainingSeconds(0);
+                return;
+            }
 
-        const remaining = Math.max(
-            0,
-            Math.ceil((expiry - Date.now()) / 1000)
+            const remaining = Math.max(
+                0,
+                Math.ceil((expiry - Date.now()) / 1000)
+            );
+
+            setRemainingSeconds(remaining);
+        };
+
+        calculateRemaining();
+
+        const interval = window.setInterval(
+            calculateRemaining,
+            1000
         );
 
-        setRemainingSeconds(remaining);
-    };
-
-    calculateRemaining();
-
-    const interval = window.setInterval(
-        calculateRemaining,
-        1000
-    );
-
-    return () => window.clearInterval(interval);
-}, [booking.offerExpiresAt]);
+        return () => window.clearInterval(interval);
+    }, [booking.offerExpiresAt]);
 
     const minutes = Math.floor(remainingSeconds / 60);
     const seconds = remainingSeconds % 60;
@@ -1744,10 +1813,13 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                             Offer expires in
                         </div>
 
-                        <div className={`fs-4 fw-bold ${remainingSeconds <= 30
-                            ? "text-danger"
-                            : "text-success"
-                            }`}>
+                        <div
+                            className={`fs-4 fw-bold ${
+                                remainingSeconds <= 30
+                                    ? "text-danger"
+                                    : "text-success"
+                            }`}
+                        >
                             {minutes}:{String(seconds).padStart(2, "0")}
                         </div>
                     </div>
@@ -1849,7 +1921,7 @@ function IncomingOffersSection({
     offers,
     onAccept,
     onReject,
-    actionId
+    actionId,
 }) {
     return (
         <div className="container-fluid px-3 px-md-4 pt-4">
@@ -1896,7 +1968,6 @@ function IncomingOffersSection({
     );
 }
 
-
 /* ========================= MAIN PROVIDER DASHBOARD ========================= */
 
 export default function ServiceProviderPage() {
@@ -1910,6 +1981,7 @@ export default function ServiceProviderPage() {
     const [dashboard, setDashboard] = useState({
         stats: {},
         recentBookings: [],
+        recentEarnings: [],
     });
 
     const [currentBookings, setCurrentBookings] = useState([]);
@@ -1978,6 +2050,7 @@ export default function ServiceProviderPage() {
             response.data || {
                 stats: {},
                 recentBookings: [],
+                recentEarnings: [],
             }
         );
     }, []);
@@ -2022,7 +2095,8 @@ export default function ServiceProviderPage() {
                         );
 
                         showToast(
-                            `${newIds.length} new booking${newIds.length > 1 ? "s" : ""
+                            `${newIds.length} new booking${
+                                newIds.length > 1 ? "s" : ""
                             } received.`
                         );
                     }
@@ -2038,15 +2112,17 @@ export default function ServiceProviderPage() {
         },
         [showToast]
     );
+
     /*
- * GET /api/provider/bookings/available
- */
+     * GET /api/provider/bookings/available
+     */
 
     const loadAvailableOffers = useCallback(async () => {
         const response = await providerApi.get("/bookings/available");
 
         setAvailableOffers(response.data?.bookings || []);
     }, []);
+
     /* ========================= ACCEPT INCOMING OFFER ========================= */
 
     const acceptIncomingOffer = async (bookingId) => {
@@ -2058,7 +2134,6 @@ export default function ServiceProviderPage() {
                 `/bookings/${bookingId}/accept`
             );
 
-            // Remove the accepted offer from incoming requests.
             setAvailableOffers((current) =>
                 current.filter(
                     (booking) => getBookingId(booking) !== bookingId
@@ -2070,17 +2145,13 @@ export default function ServiceProviderPage() {
                 "Booking accepted successfully."
             );
 
-            // Move to the current booking page.
             setActivePage("current");
 
-            // Refresh dashboard data without treating a refresh failure
-            // as an acceptance failure.
             await Promise.allSettled([
                 loadAvailableOffers(),
                 loadMyBookings(false),
                 loadDashboard(),
             ]);
-
         } catch (error) {
             console.error("Accept incoming offer error:", error);
 
@@ -2099,12 +2170,10 @@ export default function ServiceProviderPage() {
                     refreshError
                 );
             }
-
         } finally {
             setOfferActionId(null);
         }
     };
-
 
     /* ========================= REJECT INCOMING OFFER ========================= */
 
@@ -2129,7 +2198,6 @@ export default function ServiceProviderPage() {
             );
 
             await loadAvailableOffers();
-
         } catch (error) {
             console.error("Reject incoming offer error:", error);
 
@@ -2148,7 +2216,6 @@ export default function ServiceProviderPage() {
                     refreshError
                 );
             }
-
         } finally {
             setOfferActionId(null);
         }
@@ -2164,8 +2231,6 @@ export default function ServiceProviderPage() {
                     providerApi.get("/me"),
                     providerApi.get("/availability"),
                 ]);
-
-
 
             const providerData =
                 meResponse.data?.provider || meResponse.data;
@@ -2209,12 +2274,8 @@ export default function ServiceProviderPage() {
     }, [loadAllProviderData]);
 
     /*
-     * Refresh bookings and dashboard every 10 seconds.
+     * Refresh incoming offers, bookings and dashboard every 10 seconds.
      */
-
-    /*
- * Refresh incoming offers, bookings and dashboard every 10 seconds.
- */
 
     useEffect(() => {
         const interval = window.setInterval(async () => {
@@ -2420,6 +2481,7 @@ export default function ServiceProviderPage() {
                 setDashboard({
                     stats: {},
                     recentBookings: [],
+                    recentEarnings: [],
                 });
 
                 setCurrentBookings([]);
@@ -2545,6 +2607,7 @@ export default function ServiceProviderPage() {
                             actionId={offerActionId}
                         />
                     )}
+
                     {activePage === "overview" && (
                         <Overview
                             providerName={providerName}

@@ -1,0 +1,169 @@
+
+/* =====================================
+   HOMIGO GLOBAL RESPONSIVE SYSTEM
+===================================== */
+
+/* GLOBAL RESET */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+}
+
+body {
+    width: 100%;
+    min-width: 320px;
+    margin: 0;
+    overflow-x: clip;
+
+    /* Space for fixed navbar */
+    padding-top: 76px;
+}
+
+#root {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* MEDIA ELEMENTS */
+
+img,
+video,
+iframe,
+svg {
+    max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+/* PREVENT UNWANTED OVERFLOW */
+
+.container,
+.container-fluid,
+.row,
+[class*="col-"] {
+    min-width: 0;
+}
+
+.card,
+.card-body {
+    min-width: 0;
+}
+
+.card,
+.card-body,
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    overflow-wrap: break-word;
+}
+
+/* FLEXIBLE FORM CONTROLS */
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+.form-control,
+.form-select {
+    width: 100%;
+}
+
+/* RESPONSIVE TYPOGRAPHY */
+
+h1 {
+    font-size: clamp(1.7rem, 4vw, 2.7rem);
+}
+
+h2 {
+    font-size: clamp(1.4rem, 3vw, 2.1rem);
+}
+
+h3 {
+    font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+}
+
+/* RESPONSIVE TABLES */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table {
+    white-space: nowrap;
+}
+
+/* FLEXIBLE BUTTONS */
+
+.btn {
+    white-space: normal;
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 991.98px) {
+
+    body {
+        padding-top: 66px;
+    }
+
+    .container,
+    .container-fluid {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 767.98px) {
+
+    .container,
+    .container-fluid {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .row {
+        --bs-gutter-x: 0.75rem;
+    }
+
+    .table {
+        font-size: 13px;
+    }
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 480px) {
+
+    .container,
+    .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}

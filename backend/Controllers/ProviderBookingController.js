@@ -524,9 +524,25 @@ const verifyCompletionOTP = async (req, res) => {
             });
         }
 
+        // Calculate HomiGo commission after successful OTP verification.
+        const commissionRate = 10;
+
+        const providerEarnings = Math.floor(
+            Number(booking.totalAmount) * (1 - commissionRate / 100)
+        );
+
+        const platformCommission =
+            Number(booking.totalAmount) - providerEarnings;
+
+        // Complete the booking and save the commission snapshot.
         booking.completionOtpVerified = true;
         booking.completionOtpHash = null;
         booking.completionOtpEncrypted = null;
+
+        booking.commissionRate = commissionRate;
+        booking.platformCommission = platformCommission;
+        booking.providerEarnings = providerEarnings;
+
         booking.status = "completed";
 
         await booking.save();
