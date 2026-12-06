@@ -540,15 +540,16 @@ app.get("/mybookings", verifyToken, async (req, res) => {
 app.post("/logout", (req, res) => {
     res.clearCookie("token", {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax"
+        secure: true,
+        sameSite: "none",
+        path: "/"
     });
 
     res.json({
+        success: true,
         message: "Logged out successfully"
     });
 });
-
 
 
 app.use("/", authRoute);
