@@ -12,6 +12,10 @@ const ServicesSchema = new Schema({
         rating: Number,
         reviews: Number,
         image: String,
+        isActive: {
+                type: Boolean,
+                default: true
+        }
 })
 
 module.exports = { ServicesSchema }

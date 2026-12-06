@@ -21,6 +21,8 @@ const adminProviderApplicationRoutes =
 
 
 const { startDispatchWorker } = require("./util/dispatchWorker");
+const adminBookingRoutes = require("./Routes/AdminBookingRoutes");
+
 
 const verifyToken = require("./Middlewares/AuthMiddlewares");
 
@@ -28,7 +30,9 @@ const { ServicesModel } = require('./model/ServicesModel')
 const { BookingModel } = require('./model/BookingMdel')
 const ProviderModel = require("./model/ProviderModel");
 const { dispatchBooking } = require("./util/bookingDispatch");
-
+const adminCustomerRoutes = require("./Routes/AdminCustomerRoutes");
+const adminProviderRoutes = require("./Routes/AdminProviderRoutes");
+const adminServiceRoutes = require("./Routes/AdminServiceRoutes");
 
 const {
     generateOTP,
@@ -230,8 +234,21 @@ mongoose
 // });
 
 app.get('/allservices', async (req, res) => {
-    let allServices = await ServicesModel.find({});
-    res.json(allServices);
+    try {
+        const allServices = await ServicesModel.find({
+            isActive: { $ne: false }
+        });
+
+        res.status(200).json(allServices);
+
+    } catch (error) {
+        console.error("Fetch Services Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to fetch services"
+        });
+    }
 });
 
 
@@ -267,7 +284,12 @@ app.post("/newbooking", verifyToken, async (req, res) => {
                 message: "Invalid service quantity"
             });
         }
-
+        if (service.isActive === false) {
+            return res.status(400).json({
+                success: false,
+                message: "This service is currently unavailable"
+            });
+        }
         // Create the booking without assigning a provider.
         // Dispatch will offer it to an eligible provider.
         const newBooking = new BookingModel({
@@ -556,9 +578,28 @@ app.use(
 );
 
 app.use("/api/admin/dashboard", adminDashboardRoutes);
+app.use(
+    "/api/admin",
+    adminAuthRoutes
+);
 
+app.use(
+    "/api/admin/dashboard",
+    adminDashboardRoutes
+);
+
+app.use(
+    "/api/admin/bookings",
+    adminBookingRoutes
+);
+app.use("/api/admin/customers", adminCustomerRoutes);
 app.use("/api/provider-applications", providerApplicationRoutes);
 app.use(
     "/api/admin/provider-applications",
     adminProviderApplicationRoutes
+);
+app.use("/api/admin/providers", adminProviderRoutes);
+app.use(
+    "/api/admin/services",
+    adminServiceRoutes
 );

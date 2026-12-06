@@ -17,7 +17,7 @@ const runDispatchCycle = async () => {
     try {
         await processDispatchQueue();
 
-        console.log("[Dispatch Worker] Queue processed successfully");
+        // console.log("[Dispatch Worker] Queue processed successfully");
 
     } catch (error) {
         console.error("[Dispatch Worker] Error:", error.message);

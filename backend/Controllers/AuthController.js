@@ -98,7 +98,13 @@ module.exports.Login = async (req, res) => {
         success: false,
       });
     }
-
+    // Check whether the customer account is active
+    if (user.isActive === false) {
+      return res.status(403).json({
+        message: "Your account has been deactivated. Please contact support.",
+        success: false,
+      });
+    }
     // Create JWT token
     const token = createSecretToken(user._id);
 
@@ -120,6 +126,7 @@ module.exports.Login = async (req, res) => {
         phoneNo: user.phoneNo,
       },
     });
+
 
   } catch (error) {
     console.error("Login Error:", error);
