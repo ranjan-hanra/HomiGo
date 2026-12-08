@@ -163,6 +163,10 @@ const BookingSchema = new Schema(
       default: null,
       min: 0
     },
+    reviewSubmitted: {
+      type: Boolean,
+      default: false
+    },
   },
   { timestamps: true }
 );

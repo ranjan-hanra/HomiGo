@@ -633,6 +633,37 @@
     color: #aab5af;
 }
 
+
+/* CATEGORY SELECT + NEW CATEGORY INPUT */
+
+.service-form-group select {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #e2ebe6;
+    border-radius: 9px;
+    outline: none;
+    padding: 0 12px;
+    background: #fbfdfc;
+    color: #29483f;
+    font-size: 12px;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.service-form-group select:focus {
+    border-color: #00bfa5;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(0, 191, 165, 0.09);
+}
+
+.service-form-group select option {
+    color: #29483f;
+}
+
+.service-form-group select + input {
+    margin-top: 2px;
+}
+
 .service-form-group small {
     color: #9aa7a1;
     font-size: 10px;

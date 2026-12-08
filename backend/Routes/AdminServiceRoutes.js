@@ -3,12 +3,12 @@ const router = require("express").Router();
 const AdminAuthMiddleware = require("../Middlewares/AdminAuthMiddleware");
 
 const {
+    getAdminServiceCategories,
     getAdminServices,
     createAdminService,
     updateAdminService,
     updateAdminServiceStatus
 } = require("../Controllers/AdminServiceController");
-
 // Fetch all services
 router.get(
     "/",
@@ -35,6 +35,12 @@ router.patch(
     "/:serviceId/status",
     AdminAuthMiddleware,
     updateAdminServiceStatus
+);
+// Fetch available service categories
+router.get(
+    "/categories",
+    AdminAuthMiddleware,
+    getAdminServiceCategories
 );
 
 module.exports = router;

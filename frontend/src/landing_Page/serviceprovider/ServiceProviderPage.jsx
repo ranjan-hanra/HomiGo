@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
-
+import "./ServiceProviderPage.css";
 const providerApi = axios.create({
     baseURL: `${import.meta.env.VITE_API_URL}/api/provider`,
     withCredentials: true,
@@ -24,12 +24,19 @@ const CURRENT_STATUSES = [
 
 const HISTORY_STATUSES = ["completed", "cancelled"];
 
+/* ========================= HELPERS ========================= */
+
 function getBookingId(booking) {
     return booking?._id || booking?.id || "";
 }
 
 function getCustomer(booking) {
-    return booking?.user?.fullname || booking?.fullname || "Customer";
+    return (
+        booking?.user?.fullname ||
+        booking?.user?.name ||
+        booking?.fullname ||
+        "Customer"
+    );
 }
 
 function getService(booking) {
@@ -77,20 +84,30 @@ function getProviderCategories(provider) {
         .filter(Boolean);
 }
 
+/* ========================= BADGES ========================= */
+
 function StatusBadge({ status }) {
     const normalized = String(status || "pending").toLowerCase();
 
-    const className = {
+    const badgeStyles = {
         pending: "text-bg-secondary",
         accepted: "text-bg-primary",
         upcoming: "text-bg-warning",
         in_progress: "text-bg-warning",
         completed: "text-bg-success",
         cancelled: "text-bg-danger",
-    }[normalized] || "text-bg-secondary";
+    };
 
     return (
-        <span className={`badge ${className}`}>
+        <span
+            className={`badge rounded-pill px-3 py-2 fw-semibold text-nowrap flex-shrink-0 ${badgeStyles[normalized] || "text-bg-secondary"
+                }`}
+            style={{
+                fontSize: "0.72rem",
+                letterSpacing: "0.2px",
+                lineHeight: 1.2,
+            }}
+        >
             {prettyStatus(status)}
         </span>
     );
@@ -99,25 +116,66 @@ function StatusBadge({ status }) {
 function PaymentBadge({ status }) {
     const normalized = String(status || "pending").toLowerCase();
 
-    const className = {
+    const badgeStyles = {
         paid: "text-bg-success",
         pending: "text-bg-warning",
         failed: "text-bg-danger",
         refunded: "text-bg-info",
-    }[normalized] || "text-bg-secondary";
+    };
 
     return (
-        <span className={`badge ${className}`}>
+        <span
+            className={`badge rounded-pill px-3 py-2 fw-semibold text-nowrap flex-shrink-0 ${badgeStyles[normalized] || "text-bg-secondary"
+                }`}
+            style={{
+                fontSize: "0.72rem",
+                letterSpacing: "0.2px",
+                lineHeight: 1.2,
+            }}
+        >
             {prettyStatus(status)}
         </span>
     );
 }
 
+/* ========================= STAR RATING ========================= */
+
+function StarRating({ rating = 0, size = "normal" }) {
+    const value = Math.max(0, Math.min(5, Number(rating) || 0));
+    const roundedValue = Math.round(value);
+
+    const sizeClass = {
+        small: "fs-6",
+        normal: "fs-5",
+        large: "fs-4",
+    }[size] || "fs-5";
+
+    return (
+        <span
+            className={`text-warning ${sizeClass} text-nowrap`}
+            aria-label={`${value.toFixed(1)} out of 5 stars`}
+            title={`${value.toFixed(1)} out of 5`}
+        >
+            {"★".repeat(roundedValue)}
+            <span className="text-secondary opacity-50">
+                {"★".repeat(5 - roundedValue)}
+            </span>
+        </span>
+    );
+}
+
+/* ========================= COMMON COMPONENTS ========================= */
+
 function Avatar({ name, size = 42 }) {
     return (
         <div
             className="rounded-circle bg-success-subtle text-success fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
-            style={{ width: size, height: size }}
+            style={{
+                width: size,
+                height: size,
+                minWidth: size,
+                fontSize: size * 0.4,
+            }}
         >
             {(name || "P").charAt(0).toUpperCase()}
         </div>
@@ -126,19 +184,22 @@ function Avatar({ name, size = 42 }) {
 
 function Card({ title, action, children, className = "" }) {
     return (
-        <div className={`card border-0 shadow-sm ${className}`}>
+        <div className={`card border-0 shadow-sm rounded-4 ${className}`}>
             {(title || action) && (
-                <div className="card-header bg-white border-0 px-3 px-md-4 pt-3 pt-md-4">
-                    <div className="d-flex justify-content-between align-items-center gap-2">
+                <div className="card-header bg-white border-0 rounded-top-4 px-3 px-md-4 pt-3 pt-md-4">
+                    <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
                         {title && (
-                            <h5 className="mb-0 fw-semibold">{title}</h5>
+                            <h5 className="mb-0 fw-semibold">
+                                {title}
+                            </h5>
                         )}
+
                         {action}
                     </div>
                 </div>
             )}
 
-            <div className="card-body px-3 px-md-4">
+            <div className="card-body px-3 px-md-4 pb-3 pb-md-4">
                 {children}
             </div>
         </div>
@@ -174,7 +235,7 @@ function ProviderCategories({ categories = [] }) {
             <Card
                 title="Assigned Categories"
                 action={
-                    <span className="badge text-bg-success">
+                    <span className="badge rounded-pill text-bg-success px-3 py-2">
                         {assignedCategories.length}{" "}
                         {assignedCategories.length === 1
                             ? "Category"
@@ -246,7 +307,7 @@ function ProviderCategories({ categories = [] }) {
                 )}
             </Card>
 
-            <div className="alert alert-info mt-4 mb-0">
+            <div className="alert alert-info rounded-3 mt-4 mb-0">
                 <strong>Note:</strong> Your assigned categories are managed
                 by HomiGo administration. Contact the administrator if you
                 need to add or change a category.
@@ -269,12 +330,14 @@ function Sidebar({
     return (
         <>
             <aside
-                className={`bg-white border-end position-fixed top-0 bottom-0 start-0 z-3 ${
-                    open ? "d-block" : "d-none"
-                } d-lg-block`}
-                style={{ width: 250 }}
+                className={`bg-white border-end position-fixed top-0 bottom-0 start-0 z-3 ${open ? "d-block" : "d-none"
+                    } d-lg-block`}
+                style={{
+                    width: 250,
+                    overflowY: "auto",
+                }}
             >
-                <div className="d-flex flex-column h-100 p-3">
+                <div className="d-flex flex-column min-vh-100 p-3">
                     <div className="d-flex align-items-center gap-2 px-2 mb-4">
                         <img
                             src="/media/images/HomiGoLogo.png"
@@ -285,6 +348,7 @@ function Sidebar({
                                 objectFit: "contain",
                             }}
                         />
+
                         <span className="fs-4 fw-bold">HomiGo</span>
                     </div>
 
@@ -295,6 +359,7 @@ function Sidebar({
                             <div className="fw-semibold text-truncate">
                                 {providerName}
                             </div>
+
                             <small className="text-muted">
                                 Service Provider
                             </small>
@@ -303,7 +368,7 @@ function Sidebar({
 
                     <div className="border rounded-3 p-3 mb-3">
                         <div className="d-flex justify-content-between align-items-center gap-2">
-                            <div>
+                            <div className="min-w-0">
                                 <div className="small fw-semibold">
                                     {availability
                                         ? "Available"
@@ -317,7 +382,7 @@ function Sidebar({
                                 </small>
                             </div>
 
-                            <div className="form-check form-switch m-0">
+                            <div className="form-check form-switch m-0 flex-shrink-0">
                                 <input
                                     className="form-check-input"
                                     type="checkbox"
@@ -334,11 +399,10 @@ function Sidebar({
                             <button
                                 key={item.id}
                                 type="button"
-                                className={`nav-link text-start d-flex align-items-center gap-3 ${
-                                    activePage === item.id
+                                className={`nav-link text-start d-flex align-items-center gap-3 ${activePage === item.id
                                         ? "active"
                                         : "text-dark"
-                                }`}
+                                    }`}
                                 onClick={() => goTo(item.id)}
                             >
                                 <span>{item.icon}</span>
@@ -347,7 +411,7 @@ function Sidebar({
                         ))}
                     </nav>
 
-                    <div className="mt-auto">
+                    <div className="mt-auto pt-4">
                         <button
                             type="button"
                             className="btn btn-light w-100 text-start mb-2"
@@ -407,6 +471,7 @@ function Topbar({
                             <div className="fw-semibold">
                                 Provider Dashboard
                             </div>
+
                             <small className="text-muted d-none d-sm-block">
                                 Manage your bookings
                             </small>
@@ -420,11 +485,10 @@ function Topbar({
                             onClick={toggleAvailability}
                         >
                             <span
-                                className={`badge ${
-                                    availability
+                                className={`badge rounded-pill px-3 py-2 ${availability
                                         ? "text-bg-success"
                                         : "text-bg-secondary"
-                                }`}
+                                    }`}
                             >
                                 {availability
                                     ? "Available"
@@ -454,7 +518,7 @@ function Topbar({
                                 <div
                                     className="position-absolute end-0 mt-2 bg-white border rounded-3 shadow p-3"
                                     style={{
-                                        width: 300,
+                                        width: "min(300px, calc(100vw - 30px))",
                                         zIndex: 1100,
                                     }}
                                 >
@@ -509,6 +573,7 @@ function Topbar({
                                 <div className="small fw-semibold">
                                     {providerName}
                                 </div>
+
                                 <small className="text-muted">
                                     Provider
                                 </small>
@@ -533,11 +598,23 @@ function Overview({
     const stats = dashboard?.stats || {};
     const recentBookings = dashboard?.recentBookings || [];
     const recentEarnings = dashboard?.recentEarnings || [];
+    const recentReviews = dashboard?.recentReviews || [];
+
+    // Supports both top-level and nested backend response fields.
+    const rating = Number(
+        dashboard?.rating ?? stats.rating ?? 0
+    );
+
+    const totalReviews = Number(
+        dashboard?.totalReviews ?? stats.totalReviews ?? 0
+    );
 
     const firstName = (providerName || "Provider").split(" ")[0];
 
     return (
         <div className="container-fluid px-3 px-md-4 py-4">
+            {/* PAGE HEADER */}
+
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
                 <div>
                     <small className="text-success fw-semibold">
@@ -555,7 +632,7 @@ function Overview({
 
                 <button
                     type="button"
-                    className="btn btn-success"
+                    className="btn btn-success rounded-3"
                     onClick={() => goTo("current")}
                 >
                     View Current Booking
@@ -584,7 +661,7 @@ function Overview({
                     [
                         "Completed Jobs",
                         stats.completedBookings || 0,
-                        "Completed bookings",
+                        "Successfully completed bookings",
                     ],
                     [
                         "Current Bookings",
@@ -596,14 +673,16 @@ function Overview({
                         className="col-12 col-sm-6 col-xl-4"
                         key={label}
                     >
-                        <div className="card border-0 shadow-sm h-100">
+                        <div className="card border-0 shadow-sm rounded-4 h-100">
                             <div className="card-body p-3 p-md-4">
-                                <small className="text-muted">
+                                <small className="text-muted fw-medium">
                                     {label}
                                 </small>
-                                <div className="h3 fw-bold mb-1 mt-1">
+
+                                <div className="h3 fw-bold mb-1 mt-2">
                                     {value}
                                 </div>
+
                                 <small className="text-success">
                                     {sub}
                                 </small>
@@ -611,16 +690,49 @@ function Overview({
                         </div>
                     </div>
                 ))}
+
+                {/* CUSTOMER RATING */}
+
+                <div className="col-12 col-sm-6 col-xl-4">
+                    <div className="card border-0 shadow-sm rounded-4 h-100">
+                        <div className="card-body p-3 p-md-4">
+                            <small className="text-muted fw-medium">
+                                Average Customer Rating
+                            </small>
+
+                            <div className="d-flex align-items-center gap-2 mt-2 mb-1">
+                                <span className="h3 fw-bold mb-0">
+                                    {rating.toFixed(1)}
+                                </span>
+
+                                <span className="text-muted">
+                                    / 5
+                                </span>
+                            </div>
+
+                            <div className="mb-2">
+                                <StarRating
+                                    rating={rating}
+                                    size="small"
+                                />
+                            </div>
+
+                            <small className="text-success">
+                                {totalReviews} customer reviews
+                            </small>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            {/* ASSIGNED CATEGORIES SUMMARY */}
+            {/* ASSIGNED CATEGORIES */}
 
             <Card
                 title="My Service Categories"
                 action={
                     <button
                         type="button"
-                        className="btn btn-sm btn-outline-success"
+                        className="btn btn-sm btn-outline-success rounded-pill px-3"
                         onClick={() => goTo("categories")}
                     >
                         View All
@@ -661,7 +773,7 @@ function Overview({
             <Card
                 title="Recent Earnings"
                 action={
-                    <span className="badge text-bg-success">
+                    <span className="badge rounded-pill text-bg-success px-3 py-2">
                         {recentEarnings.length} Recent
                     </span>
                 }
@@ -714,6 +826,85 @@ function Overview({
                 )}
             </Card>
 
+            {/* CUSTOMER REVIEWS */}
+
+            <Card
+                title="Customer Reviews"
+                action={
+                    <span className="badge rounded-pill text-bg-success px-3 py-2">
+                        {totalReviews} Total
+                    </span>
+                }
+                className="mb-4"
+            >
+                {recentReviews.length === 0 ? (
+                    <div className="text-center py-5">
+                        <div className="fs-1 mb-2 text-warning">
+                            ☆
+                        </div>
+
+                        <h6 className="fw-semibold">
+                            No reviews yet
+                        </h6>
+
+                        <p className="text-muted small mb-0">
+                            Customer reviews will appear here after they rate
+                            your completed services.
+                        </p>
+                    </div>
+                ) : (
+                    <div>
+                        {recentReviews.map((review) => (
+                            <div
+                                key={review.id}
+                                className="border-bottom py-3"
+                            >
+                                <div className="d-flex justify-content-between align-items-start gap-3">
+                                    <div className="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                                        <Avatar
+                                            name={review.customerName || "Customer"}
+                                            size={42}
+                                        />
+
+                                        <div className="min-w-0">
+                                            <div className="fw-semibold text-truncate">
+                                                {review.customerName || "Customer"}
+                                            </div>
+
+                                            <small className="text-muted d-block text-truncate">
+                                                {review.serviceName || "Service"}
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <div className="text-end flex-shrink-0">
+                                        <StarRating
+                                            rating={review.rating}
+                                            size="small"
+                                        />
+
+                                        <div className="small fw-semibold mt-1">
+                                            {Number(review.rating || 0).toFixed(1)} / 5
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="mt-2">
+                                    <p className="text-muted small mb-1 text-break">
+                                        {review.comment ||
+                                            "No written feedback provided."}
+                                    </p>
+
+                                    <small className="text-muted">
+                                        {formatDate(review.createdAt)}
+                                    </small>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </Card>
+
             {/* CURRENT AND RECENT BOOKINGS */}
 
             <div className="row g-3">
@@ -736,16 +927,17 @@ function Overview({
                                             {getService(booking)}
                                         </div>
 
-                                        <small className="text-muted">
+                                        <small className="text-muted d-block text-truncate">
                                             {getCustomer(booking)} ·{" "}
                                             {formatDate(booking.bookingDate)}
                                         </small>
                                     </div>
 
-                                    <div className="text-end">
-                                        <div className="fw-semibold">
+                                    <div className="text-end flex-shrink-0">
+                                        <div className="fw-semibold mb-2">
                                             {formatMoney(getAmount(booking))}
                                         </div>
+
                                         <StatusBadge status={booking.status} />
                                     </div>
                                 </div>
@@ -755,7 +947,7 @@ function Overview({
                         {currentBookings.length > 0 && (
                             <button
                                 type="button"
-                                className="btn btn-sm btn-outline-success mt-3"
+                                className="btn btn-sm btn-outline-success rounded-pill mt-3 px-3"
                                 onClick={() => goTo("current")}
                             >
                                 Open Current Booking
@@ -785,7 +977,7 @@ function Overview({
                             recentBookings.slice(0, 5).map((booking) => (
                                 <div
                                     key={getBookingId(booking)}
-                                    className="d-flex align-items-center gap-2 border-bottom py-2"
+                                    className="d-flex align-items-center gap-2 border-bottom py-3"
                                 >
                                     <Avatar
                                         name={getCustomer(booking)}
@@ -802,8 +994,8 @@ function Overview({
                                         </small>
                                     </div>
 
-                                    <div className="text-end">
-                                        <div className="small fw-semibold">
+                                    <div className="text-end flex-shrink-0">
+                                        <div className="small fw-semibold mb-1">
                                             {formatMoney(getAmount(booking))}
                                         </div>
 
@@ -880,15 +1072,15 @@ function CurrentBookingCard({
     };
 
     return (
-        <div className="card border-0 shadow-sm mb-3">
+        <div className="card border-0 shadow-sm rounded-4 mb-3">
             <div className="card-body p-3 p-md-4">
                 <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-                    <div>
+                    <div className="min-w-0">
                         <small className="text-success fw-semibold">
                             CURRENT BOOKING
                         </small>
 
-                        <h2 className="h4 fw-bold mt-1 mb-1">
+                        <h2 className="h4 fw-bold mt-1 mb-1 text-break">
                             {getService(booking)}
                         </h2>
 
@@ -911,7 +1103,7 @@ function CurrentBookingCard({
                             Customer
                         </div>
 
-                        <div className="fw-semibold">
+                        <div className="fw-semibold text-break">
                             {getCustomer(booking)}
                         </div>
 
@@ -1070,7 +1262,7 @@ function CurrentBookingCard({
 
                 {/* ACTION BUTTONS */}
 
-                <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap mt-4">
+                <div className="d-flex justify-content-between align-items-center gap-3 flex-wrap mt-4">
                     <div>
                         <small className="text-muted d-block">
                             Current saved amount
@@ -1172,7 +1364,9 @@ function CurrentBookingsPage({
                 <Card>
                     <div className="text-center py-5">
                         <div className="display-6 mb-2">✓</div>
+
                         <h5>No current booking</h5>
+
                         <p className="text-muted mb-0">
                             New assigned bookings will appear here.
                         </p>
@@ -1241,7 +1435,7 @@ function BookingHistoryPage({ bookings }) {
                             ) : (
                                 bookings.map((booking) => (
                                     <tr key={getBookingId(booking)}>
-                                        <td className="fw-semibold">
+                                        <td className="fw-semibold text-nowrap">
                                             #
                                             {String(getBookingId(booking))
                                                 .slice(-6)
@@ -1260,7 +1454,7 @@ function BookingHistoryPage({ bookings }) {
 
                                         <td>{getService(booking)}</td>
 
-                                        <td>
+                                        <td className="text-nowrap">
                                             <div>
                                                 {formatDate(booking.bookingDate)}
                                             </div>
@@ -1270,17 +1464,17 @@ function BookingHistoryPage({ bookings }) {
                                             </small>
                                         </td>
 
-                                        <td className="fw-semibold">
+                                        <td className="fw-semibold text-nowrap">
                                             {formatMoney(getAmount(booking))}
                                         </td>
 
-                                        <td>
+                                        <td className="text-nowrap">
                                             <PaymentBadge
                                                 status={getPaymentStatus(booking)}
                                             />
                                         </td>
 
-                                        <td>
+                                        <td className="text-nowrap">
                                             <StatusBadge status={booking.status} />
                                         </td>
                                     </tr>
@@ -1449,6 +1643,7 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
         return (
             <div className="container-fluid py-5 text-center">
                 <div className="spinner-border text-success" />
+
                 <p className="small text-muted mt-2">
                     Loading profile...
                 </p>
@@ -1469,7 +1664,7 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
             </div>
 
             {message && (
-                <div className="alert alert-success alert-dismissible fade show">
+                <div className="alert alert-success alert-dismissible fade show rounded-3">
                     {message}
 
                     <button
@@ -1481,7 +1676,7 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
             )}
 
             {error && (
-                <div className="alert alert-danger alert-dismissible fade show">
+                <div className="alert alert-danger alert-dismissible fade show rounded-3">
                     {error}
 
                     <button
@@ -1579,7 +1774,7 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
                                                 (category, index) => (
                                                     <span
                                                         key={`${category}-${index}`}
-                                                        className="badge text-bg-success px-3 py-2"
+                                                        className="badge rounded-pill text-bg-success px-3 py-2"
                                                     >
                                                         {category}
                                                     </span>
@@ -1619,7 +1814,7 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
 
                                     <button
                                         type="submit"
-                                        className="btn btn-success w-100"
+                                        className="btn btn-success rounded-3 w-100"
                                         disabled={savingPhone}
                                     >
                                         {savingPhone ? (
@@ -1721,7 +1916,7 @@ function ProfilePage({ providerApi, onProfileUpdated }) {
 
                                     <button
                                         type="submit"
-                                        className="btn btn-dark w-100"
+                                        className="btn btn-dark rounded-3 w-100"
                                         disabled={savingPassword}
                                     >
                                         {savingPassword ? (
@@ -1784,19 +1979,18 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
 
     const minutes = Math.floor(remainingSeconds / 60);
     const seconds = remainingSeconds % 60;
-
     const expired = remainingSeconds <= 0;
 
     return (
-        <div className="card border-0 shadow-sm border-start border-success border-4 mb-3">
+        <div className="card border-0 shadow-sm rounded-4 border-start border-success border-4 mb-3">
             <div className="card-body p-3 p-md-4">
                 <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-                    <div>
-                        <span className="badge text-bg-success mb-2">
+                    <div className="min-w-0">
+                        <span className="badge rounded-pill text-bg-success px-3 py-2 mb-2">
                             NEW BOOKING REQUEST
                         </span>
 
-                        <h5 className="fw-bold mb-1">
+                        <h5 className="fw-bold mb-1 text-break">
                             {booking.service?.name ||
                                 booking.serviceName ||
                                 "Service Booking"}
@@ -1808,17 +2002,16 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                         </small>
                     </div>
 
-                    <div className="text-end">
+                    <div className="text-start text-md-end flex-shrink-0">
                         <div className="small text-muted">
                             Offer expires in
                         </div>
 
                         <div
-                            className={`fs-4 fw-bold ${
-                                remainingSeconds <= 30
+                            className={`fs-4 fw-bold ${remainingSeconds <= 30
                                     ? "text-danger"
                                     : "text-success"
-                            }`}
+                                }`}
                         >
                             {minutes}:{String(seconds).padStart(2, "0")}
                         </div>
@@ -1832,6 +2025,7 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                         <small className="text-muted d-block">
                             Customer
                         </small>
+
                         <strong>
                             {booking.user?.fullname ||
                                 booking.user?.name ||
@@ -1844,6 +2038,7 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                         <small className="text-muted d-block">
                             Booking Amount
                         </small>
+
                         <strong className="text-success fs-5">
                             {formatMoney(
                                 booking.totalAmount ?? booking.price
@@ -1855,6 +2050,7 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                         <small className="text-muted d-block">
                             Booking Date
                         </small>
+
                         <strong>
                             {formatDate(booking.bookingDate)}
                         </strong>
@@ -1864,6 +2060,7 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                         <small className="text-muted d-block">
                             Booking Time
                         </small>
+
                         <strong>
                             {booking.bookingTime || "—"}
                         </strong>
@@ -1873,13 +2070,14 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                         <small className="text-muted d-block">
                             Service Address
                         </small>
+
                         <strong className="text-break">
                             {booking.address || "—"}
                         </strong>
                     </div>
                 </div>
 
-                <div className="alert alert-info small mt-3 mb-3">
+                <div className="alert alert-info rounded-3 small mt-3 mb-3">
                     Accept this request before the timer expires.
                     If you reject it or the offer expires, it will be
                     forwarded to another eligible provider.
@@ -1888,7 +2086,7 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
                 <div className="d-flex gap-2 flex-wrap">
                     <button
                         type="button"
-                        className="btn btn-success flex-grow-1"
+                        className="btn btn-success rounded-3 flex-grow-1"
                         disabled={loading || expired}
                         onClick={() => onAccept(booking._id)}
                     >
@@ -1897,7 +2095,7 @@ function BookingOfferCard({ booking, onAccept, onReject, loading }) {
 
                     <button
                         type="button"
-                        className="btn btn-outline-danger flex-grow-1"
+                        className="btn btn-outline-danger rounded-3 flex-grow-1"
                         disabled={loading || expired}
                         onClick={() => onReject(booking._id)}
                     >
@@ -1925,28 +2123,31 @@ function IncomingOffersSection({
 }) {
     return (
         <div className="container-fluid px-3 px-md-4 pt-4">
-            <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
                 <div>
                     <small className="text-success fw-semibold">
                         BOOKING REQUESTS
                     </small>
+
                     <h4 className="fw-bold mb-0 mt-1">
                         Incoming Offers
                     </h4>
                 </div>
 
-                <span className="badge text-bg-success">
+                <span className="badge rounded-pill text-bg-success px-3 py-2">
                     {offers.length} Available
                 </span>
             </div>
 
             {offers.length === 0 ? (
-                <div className="card border-0 shadow-sm">
+                <div className="card border-0 shadow-sm rounded-4">
                     <div className="card-body text-center py-4">
                         <div className="fs-2 mb-2">📭</div>
+
                         <h6 className="fw-semibold">
                             No incoming booking requests
                         </h6>
+
                         <p className="text-muted small mb-0">
                             New requests matching your service categories
                             will appear here automatically.
@@ -1973,6 +2174,7 @@ function IncomingOffersSection({
 export default function ServiceProviderPage() {
     const [activePage, setActivePage] = useState("overview");
     const [sidebarOpen, setSidebarOpen] = useState(false);
+
     const [availableOffers, setAvailableOffers] = useState([]);
     const [offerActionId, setOfferActionId] = useState(null);
 
@@ -1980,6 +2182,9 @@ export default function ServiceProviderPage() {
 
     const [dashboard, setDashboard] = useState({
         stats: {},
+        rating: 0,
+        totalReviews: 0,
+        recentReviews: [],
         recentBookings: [],
         recentEarnings: [],
     });
@@ -2043,21 +2248,25 @@ export default function ServiceProviderPage() {
         };
     }, []);
 
+    /* ========================= LOAD DASHBOARD ========================= */
+
     const loadDashboard = useCallback(async () => {
         const response = await providerApi.get("/dashboard");
 
-        setDashboard(
-            response.data || {
-                stats: {},
-                recentBookings: [],
-                recentEarnings: [],
-            }
-        );
+        setDashboard({
+            stats: response.data?.stats || {},
+            rating: response.data?.rating ?? response.data?.stats?.rating ?? 0,
+            totalReviews:
+                response.data?.totalReviews ??
+                response.data?.stats?.totalReviews ??
+                0,
+            recentReviews: response.data?.recentReviews || [],
+            recentBookings: response.data?.recentBookings || [],
+            recentEarnings: response.data?.recentEarnings || [],
+        });
     }, []);
 
-    /*
-     * GET /api/provider/bookings/my-bookings
-     */
+    /* ========================= LOAD MY BOOKINGS ========================= */
 
     const loadMyBookings = useCallback(
         async (checkForNewBookings = false) => {
@@ -2095,8 +2304,7 @@ export default function ServiceProviderPage() {
                         );
 
                         showToast(
-                            `${newIds.length} new booking${
-                                newIds.length > 1 ? "s" : ""
+                            `${newIds.length} new booking${newIds.length > 1 ? "s" : ""
                             } received.`
                         );
                     }
@@ -2113,9 +2321,7 @@ export default function ServiceProviderPage() {
         [showToast]
     );
 
-    /*
-     * GET /api/provider/bookings/available
-     */
+    /* ========================= LOAD AVAILABLE OFFERS ========================= */
 
     const loadAvailableOffers = useCallback(async () => {
         const response = await providerApi.get("/bookings/available");
@@ -2221,6 +2427,8 @@ export default function ServiceProviderPage() {
         }
     };
 
+    /* ========================= LOAD ALL PROVIDER DATA ========================= */
+
     const loadAllProviderData = useCallback(async () => {
         try {
             setLoading(true);
@@ -2273,9 +2481,7 @@ export default function ServiceProviderPage() {
         loadAllProviderData();
     }, [loadAllProviderData]);
 
-    /*
-     * Refresh incoming offers, bookings and dashboard every 10 seconds.
-     */
+    /* ========================= AUTOMATIC REFRESH ========================= */
 
     useEffect(() => {
         const interval = window.setInterval(async () => {
@@ -2299,6 +2505,8 @@ export default function ServiceProviderPage() {
         loadMyBookings,
         loadDashboard,
     ]);
+
+    /* ========================= AVAILABILITY ========================= */
 
     const toggleAvailability = async () => {
         try {
@@ -2342,9 +2550,7 @@ export default function ServiceProviderPage() {
         }
     };
 
-    /*
-     * PUT /api/provider/bookings/:bookingId/accept
-     */
+    /* ========================= SAVE BOOKING BILLING ========================= */
 
     const saveBookingBilling = async (
         bookingId,
@@ -2383,9 +2589,7 @@ export default function ServiceProviderPage() {
         }
     };
 
-    /*
-     * START OTP and COMPLETION OTP verification.
-     */
+    /* ========================= OTP VERIFICATION ========================= */
 
     const verifyBookingOTP = async (bookingId, otpAction, otp) => {
         try {
@@ -2428,9 +2632,7 @@ export default function ServiceProviderPage() {
         }
     };
 
-    /*
-     * Provider can cancel a booking here.
-     */
+    /* ========================= UPDATE BOOKING STATUS ========================= */
 
     const updateBookingStatus = async (bookingId, status) => {
         try {
@@ -2464,12 +2666,16 @@ export default function ServiceProviderPage() {
         }
     };
 
+    /* ========================= PROFILE UPDATE ========================= */
+
     const handleProfileUpdated = useCallback((updatedProvider) => {
         setProvider((current) => ({
             ...current,
             ...updatedProvider,
         }));
     }, []);
+
+    /* ========================= LOGOUT ========================= */
 
     const logout = async () => {
         try {
@@ -2480,6 +2686,9 @@ export default function ServiceProviderPage() {
 
                 setDashboard({
                     stats: {},
+                    rating: 0,
+                    totalReviews: 0,
+                    recentReviews: [],
                     recentBookings: [],
                     recentEarnings: [],
                 });
@@ -2501,6 +2710,8 @@ export default function ServiceProviderPage() {
         }
     };
 
+    /* ========================= LOADING SCREEN ========================= */
+
     if (loading) {
         return (
             <div className="min-vh-100 bg-light d-flex align-items-center justify-content-center">
@@ -2515,8 +2726,10 @@ export default function ServiceProviderPage() {
         );
     }
 
+    /* ========================= MAIN RENDER ========================= */
+
     return (
-        <div className="min-vh-100 bg-light">
+        <div className="provider-dashboard min-vh-100">
             <Sidebar
                 providerName={providerName}
                 activePage={activePage}
@@ -2563,19 +2776,23 @@ export default function ServiceProviderPage() {
                     />
                 </div>
 
+                {/* ERROR MESSAGE */}
+
                 {error && (
                     <div className="container-fluid px-3 px-md-4 pt-3">
-                        <div className="alert alert-danger d-flex justify-content-between align-items-start gap-3">
+                        <div className="alert alert-danger rounded-3 d-flex justify-content-between align-items-start gap-3">
                             <span>{error}</span>
 
                             <button
                                 type="button"
-                                className="btn-close"
+                                className="btn-close flex-shrink-0"
                                 onClick={() => setError("")}
                             />
                         </div>
                     </div>
                 )}
+
+                {/* TOAST */}
 
                 {toast && (
                     <div
@@ -2583,18 +2800,22 @@ export default function ServiceProviderPage() {
                         style={{
                             zIndex: 2000,
                             marginTop: 70,
+                            width: "min(450px, 100%)",
                         }}
                     >
-                        <div className="alert alert-success shadow mb-0">
+                        <div className="alert alert-success rounded-3 shadow mb-0">
                             {toast}
                         </div>
                     </div>
                 )}
 
+                {/* MAIN CONTENT */}
+
                 <main
                     style={{
                         marginLeft:
                             window.innerWidth >= 992 ? 250 : 0,
+                        minWidth: 0,
                     }}
                 >
                     {/* INCOMING BOOKING OFFERS */}

@@ -33,6 +33,7 @@ const { dispatchBooking } = require("./util/bookingDispatch");
 const adminCustomerRoutes = require("./Routes/AdminCustomerRoutes");
 const adminProviderRoutes = require("./Routes/AdminProviderRoutes");
 const adminServiceRoutes = require("./Routes/AdminServiceRoutes");
+const reviewRoutes = require("./Routes/ReviewRoutes");
 
 const {
     generateOTP,
@@ -604,3 +605,4 @@ app.use(
     "/api/admin/services",
     adminServiceRoutes
 );
+app.use("/api/reviews", reviewRoutes);

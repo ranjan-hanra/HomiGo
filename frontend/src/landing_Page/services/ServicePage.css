@@ -358,3 +358,248 @@
     }
 
 }
+
+
+/* =====================================
+   SERVICE DETAILS MODAL
+===================================== */
+
+.service-details-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 9999;
+    overflow-y: auto;
+}
+
+.service-details-modal {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 12px;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: serviceModalOpen 0.2s ease;
+}
+
+@keyframes serviceModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.service-details-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.service-details-close:hover {
+    background: #eeeeee;
+}
+
+.service-details-image {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    background: #f4f4f4;
+}
+
+.service-details-body {
+    padding: 24px;
+}
+
+.service-details-category {
+    display: inline-block;
+    color: #00a88f;
+    background: #e8f8f5;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.service-details-title {
+    font-size: 23px;
+    font-weight: 700;
+    color: #222;
+    margin: 0 0 10px;
+}
+
+.service-details-price {
+    font-size: 15px;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+.service-details-rating {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.service-details-rating .rating-star {
+    color: #f5b400;
+    font-size: 17px;
+}
+
+.service-details-rating .rating-count {
+    color: #888;
+}
+
+.service-details-book {
+    width: 100%;
+    border: none;
+    background: #00bfa6;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+.service-details-book:hover {
+    background: #00a88f;
+}
+
+.service-reviews-section {
+    border-top: 1px solid #eeeeee;
+    padding-top: 20px;
+}
+
+.service-reviews-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.service-reviews-heading h3 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.service-reviews-heading span {
+    font-size: 12px;
+    color: #888;
+}
+
+.service-review-card {
+    padding: 15px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.service-review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+}
+
+.service-review-customer {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+}
+
+.service-review-date {
+    font-size: 11px;
+    color: #999;
+}
+
+.service-review-stars {
+    color: #f5b400;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+.service-review-comment {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.service-reviews-loading,
+.service-reviews-empty,
+.service-reviews-error {
+    text-align: center;
+    padding: 25px 10px;
+    font-size: 13px;
+    color: #777;
+}
+
+.service-reviews-error {
+    color: #c0392b;
+}
+
+/* Make service cards clickable */
+
+.service-card {
+    cursor: pointer;
+}
+
+.service-card .book-btn {
+    cursor: pointer;
+}
+
+/* Modal responsive layout */
+
+@media (max-width: 600px) {
+    .service-details-overlay {
+        padding: 10px;
+        align-items: center;
+    }
+
+    .service-details-modal {
+        max-height: 92vh;
+        border-radius: 10px;
+    }
+
+    .service-details-image {
+        height: 180px;
+    }
+
+    .service-details-body {
+        padding: 18px;
+    }
+
+    .service-details-title {
+        font-size: 20px;
+    }
+
+    .service-reviews-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

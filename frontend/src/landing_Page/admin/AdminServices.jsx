@@ -34,6 +34,8 @@ const emptyForm = {
 
 function AdminServices() {
     const [services, setServices] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [showNewCategoryInput, setShowNewCategoryInput] = useState(false);
 
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
@@ -57,10 +59,31 @@ function AdminServices() {
             setLoading(true);
             setError("");
 
-            const response = await adminApi.get("/services");
+            const [servicesResponse, categoriesResponse] = await Promise.all([
+                adminApi.get("/services"),
+                adminApi.get("/services/categories"),
+            ]);
 
-            if (response.data.success) {
-                setServices(response.data.services || []);
+            if (servicesResponse.data.success) {
+                const fetchedServices = servicesResponse.data.services || [];
+                setServices(fetchedServices);
+
+                // Fallback to categories found in services if category request
+                // returns an empty list.
+                const serviceCategories = fetchedServices
+                    .map(service => String(service.category || "").trim().toLowerCase())
+                    .filter(Boolean);
+
+                const apiCategories = categoriesResponse.data.success
+                    ? categoriesResponse.data.categories || []
+                    : [];
+
+                setCategories(
+                    [...new Set([...apiCategories, ...serviceCategories])]
+                        .map(category => String(category).trim().toLowerCase())
+                        .filter(Boolean)
+                        .sort((a, b) => a.localeCompare(b))
+                );
             }
         } catch (error) {
             console.error("Admin services fetch error:", error);
@@ -77,15 +100,6 @@ function AdminServices() {
     useEffect(() => {
         fetchServices();
     }, [fetchServices]);
-
-    // UNIQUE CATEGORIES
-    const categories = useMemo(() => {
-        return [...new Set(
-            services
-                .map(service => service.category)
-                .filter(Boolean)
-        )].sort();
-    }, [services]);
 
     // FILTER SERVICES
     const filteredServices = useMemo(() => {
@@ -139,6 +153,7 @@ function AdminServices() {
     const openAddModal = () => {
         setEditingService(null);
         setFormData(emptyForm);
+        setShowNewCategoryInput(false);
         setFormError("");
         setShowModal(true);
     };
@@ -154,6 +169,7 @@ function AdminServices() {
             image: service.image || "",
         });
 
+        setShowNewCategoryInput(false);
         setFormError("");
         setShowModal(true);
     };
@@ -165,6 +181,7 @@ function AdminServices() {
         setShowModal(false);
         setEditingService(null);
         setFormData(emptyForm);
+        setShowNewCategoryInput(false);
         setFormError("");
     };
 
@@ -237,6 +254,7 @@ function AdminServices() {
                 setShowModal(false);
                 setEditingService(null);
                 setFormData(emptyForm);
+                setShowNewCategoryInput(false);
 
                 await fetchServices();
 
@@ -694,16 +712,57 @@ function AdminServices() {
                                         Category <span>*</span>
                                     </label>
 
-                                    <input
+                                    <select
                                         id="service-category"
-                                        type="text"
                                         name="category"
-                                        placeholder="e.g. AC Repair"
-                                        value={formData.category}
-                                        onChange={handleInputChange}
-                                        maxLength={60}
-                                        required
-                                    />
+                                        value={showNewCategoryInput ? "__add_new__" : formData.category}
+                                        onChange={(e) => {
+                                            const selectedCategory = e.target.value;
+
+                                            if (selectedCategory === "__add_new__") {
+                                                setShowNewCategoryInput(true);
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    category: "",
+                                                }));
+                                            } else {
+                                                setShowNewCategoryInput(false);
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    category: selectedCategory,
+                                                }));
+                                            }
+                                        }}
+                                        required={!showNewCategoryInput}
+                                    >
+                                        <option value="">Select a category</option>
+
+                                        {categories.map(category => (
+                                            <option key={category} value={category}>
+                                                {formatCategory(category)}
+                                            </option>
+                                        ))}
+
+                                        <option value="__add_new__">+ Add New Category</option>
+                                    </select>
+
+                                    {showNewCategoryInput && (
+                                        <input
+                                            id="new-service-category"
+                                            type="text"
+                                            name="category"
+                                            placeholder="Enter new category name"
+                                            value={formData.category}
+                                            onChange={handleInputChange}
+                                            maxLength={60}
+                                            autoFocus
+                                            required
+                                        />
+                                    )}
+
+                                    <small>
+                                        Choose an existing category or add a new one.
+                                    </small>
                                 </div>
 
                                 <div className="service-form-group">

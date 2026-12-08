@@ -1,0 +1,494 @@
+
+/* =========================================
+   HOMIGO PROVIDER DASHBOARD
+   Modern SaaS Dashboard Theme
+========================================= */
+
+.provider-dashboard {
+    --pd-primary: #087f68;
+    --pd-primary-dark: #066653;
+    --pd-primary-light: #e8f6f1;
+    --pd-background: #f5f8f7;
+    --pd-text: #183b35;
+    --pd-muted: #82918c;
+    --pd-border: #e9efec;
+    --pd-radius: 16px;
+
+    min-height: 100vh;
+    background: var(--pd-background) !important;
+    color: var(--pd-text);
+    font-family: Inter, "Segoe UI", sans-serif;
+    font-size: 14px;
+}
+
+/* GLOBAL */
+
+.provider-dashboard *,
+.provider-dashboard *::before,
+.provider-dashboard *::after {
+    box-sizing: border-box;
+}
+
+.provider-dashboard h1,
+.provider-dashboard h2,
+.provider-dashboard h3,
+.provider-dashboard h4,
+.provider-dashboard h5,
+.provider-dashboard h6 {
+    color: var(--pd-text);
+    letter-spacing: -0.35px;
+}
+
+.provider-dashboard .text-muted {
+    color: var(--pd-muted) !important;
+}
+
+.provider-dashboard .text-success {
+    color: var(--pd-primary) !important;
+}
+
+.provider-dashboard .bg-light {
+    background-color: var(--pd-background) !important;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.provider-dashboard aside {
+    width: 260px !important;
+    background: #ffffff !important;
+    border-right: 1px solid var(--pd-border) !important;
+    box-shadow: 4px 0 20px rgba(20, 65, 52, 0.025);
+}
+
+.provider-dashboard aside .fs-4 {
+    color: var(--pd-text);
+    font-size: 21px !important;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.provider-dashboard aside .border.rounded-3 {
+    border-color: var(--pd-border) !important;
+    border-radius: 13px !important;
+    background: #f8fbf9;
+}
+
+.provider-dashboard aside .nav {
+    gap: 7px !important;
+}
+
+.provider-dashboard aside .nav-link {
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: #71817b !important;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.provider-dashboard aside .nav-link:hover {
+    background: #f1f8f5;
+    color: var(--pd-primary) !important;
+}
+
+.provider-dashboard aside .nav-link.active {
+    background: var(--pd-primary-light) !important;
+    color: var(--pd-primary) !important;
+    font-weight: 700;
+}
+
+.provider-dashboard aside .nav-link span:first-child {
+    font-size: 18px;
+}
+
+.provider-dashboard aside .btn-light {
+    background: #f5f8f6;
+    border: 1px solid var(--pd-border);
+    color: var(--pd-text);
+}
+
+.provider-dashboard aside .btn-outline-danger {
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 600;
+}
+
+/* =========================================
+   TOPBAR
+========================================= */
+
+.provider-dashboard header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid var(--pd-border) !important;
+    backdrop-filter: blur(12px);
+    z-index: 100;
+}
+
+.provider-dashboard header .fw-semibold {
+    color: var(--pd-text);
+}
+
+.provider-dashboard header .btn-light {
+    background: #f5f8f6;
+    border: 1px solid var(--pd-border);
+    border-radius: 10px;
+}
+
+.provider-dashboard header .btn-light:hover {
+    background: var(--pd-primary-light);
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.provider-dashboard main {
+    min-height: calc(100vh - 70px);
+    background: var(--pd-background);
+}
+
+.provider-dashboard main > .container-fluid {
+    max-width: 1600px;
+    padding-top: 30px !important;
+    padding-bottom: 35px !important;
+}
+
+.provider-dashboard main h1.h3 {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.provider-dashboard main small.text-success {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    font-weight: 800 !important;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.provider-dashboard .btn {
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.provider-dashboard .btn-success {
+    background: var(--pd-primary) !important;
+    border-color: var(--pd-primary) !important;
+    color: white !important;
+    border-radius: 9px;
+    padding: 10px 17px;
+}
+
+.provider-dashboard .btn-success:hover {
+    background: var(--pd-primary-dark) !important;
+    border-color: var(--pd-primary-dark) !important;
+    transform: translateY(-1px);
+}
+
+.provider-dashboard .btn-outline-success {
+    color: var(--pd-primary) !important;
+    border-color: #b9ded2 !important;
+    border-radius: 9px;
+}
+
+.provider-dashboard .btn-outline-success:hover {
+    background: var(--pd-primary-light) !important;
+}
+
+.provider-dashboard .btn-primary {
+    background: #315fce !important;
+    border-color: #315fce !important;
+    border-radius: 9px;
+}
+
+.provider-dashboard .btn-outline-danger {
+    border-radius: 9px;
+}
+
+/* =========================================
+   DASHBOARD STATISTIC CARDS
+========================================= */
+
+.provider-dashboard .card {
+    border: 1px solid var(--pd-border) !important;
+    border-radius: var(--pd-radius) !important;
+    box-shadow: 0 3px 14px rgba(25, 65, 52, 0.035) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: #ffffff;
+}
+
+.provider-dashboard .card:hover {
+    box-shadow: 0 8px 25px rgba(25, 65, 52, 0.07) !important;
+}
+
+.provider-dashboard .card-body {
+    padding: 23px !important;
+}
+
+.provider-dashboard .card-body > small.fw-medium {
+    color: var(--pd-muted) !important;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.provider-dashboard .card-body .h3 {
+    color: var(--pd-text);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+/* =========================================
+   SECTION HEADERS
+========================================= */
+
+.provider-dashboard .card-header {
+    padding: 22px 23px 10px !important;
+}
+
+.provider-dashboard .card-header h5 {
+    font-size: 15px;
+    font-weight: 750 !important;
+}
+
+/* =========================================
+   BADGES
+========================================= */
+
+.provider-dashboard .badge {
+    font-weight: 650 !important;
+    letter-spacing: 0.1px;
+}
+
+.provider-dashboard .text-bg-success {
+    background-color: #e5f5ee !important;
+    color: #087653 !important;
+}
+
+.provider-dashboard .text-bg-warning {
+    background-color: #fff3d8 !important;
+    color: #9b6900 !important;
+}
+
+.provider-dashboard .text-bg-danger {
+    background-color: #ffebeb !important;
+    color: #c13f3f !important;
+}
+
+.provider-dashboard .text-bg-primary {
+    background-color: #e9efff !important;
+    color: #315fce !important;
+}
+
+.provider-dashboard .text-bg-secondary {
+    background-color: #edf0f1 !important;
+    color: #637078 !important;
+}
+
+.provider-dashboard .text-bg-info {
+    background-color: #e4f6fa !important;
+    color: #16768c !important;
+}
+
+/* =========================================
+   CUSTOMER REVIEWS
+========================================= */
+
+.provider-dashboard .text-warning {
+    color: #f2ae36 !important;
+}
+
+.provider-dashboard .border-bottom {
+    border-color: var(--pd-border) !important;
+}
+
+.provider-dashboard .rounded-circle.bg-success-subtle {
+    background: var(--pd-primary-light) !important;
+    color: var(--pd-primary) !important;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.provider-dashboard .table {
+    font-size: 12px;
+    color: var(--pd-text);
+}
+
+.provider-dashboard .table thead th {
+    background: #f7faf8;
+    color: #7b8c85;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 750;
+    padding: 15px;
+    border-bottom: 1px solid var(--pd-border);
+    white-space: nowrap;
+}
+
+.provider-dashboard .table tbody td {
+    padding: 16px 15px;
+    border-color: var(--pd-border);
+    vertical-align: middle;
+}
+
+.provider-dashboard .table tbody tr:hover {
+    background: #f9fcfa;
+}
+
+/* =========================================
+   FORMS
+========================================= */
+
+.provider-dashboard .form-control,
+.provider-dashboard .form-select,
+.provider-dashboard .input-group-text {
+    border-color: #dfe8e3;
+    border-radius: 9px;
+    font-size: 13px;
+    min-height: 43px;
+}
+
+.provider-dashboard .form-control:focus,
+.provider-dashboard .form-select:focus {
+    border-color: var(--pd-primary);
+    box-shadow: 0 0 0 3px rgba(8, 127, 104, 0.1);
+}
+
+.provider-dashboard .form-label {
+    color: #43574f;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.provider-dashboard .form-check-input:checked {
+    background-color: var(--pd-primary);
+    border-color: var(--pd-primary);
+}
+
+/* =========================================
+   INCOMING BOOKING OFFERS
+========================================= */
+
+.provider-dashboard .border-start.border-success {
+    border-left-color: var(--pd-primary) !important;
+}
+
+.provider-dashboard .alert-info {
+    background: #eff7fa;
+    border-color: #dcecf1;
+    color: #466b78;
+}
+
+.provider-dashboard .alert-success {
+    background: #eaf7f0;
+    border-color: #d4eddf;
+    color: #176c4e;
+}
+
+.provider-dashboard .alert-danger {
+    border-radius: 12px;
+}
+
+/* =========================================
+   CURRENT BOOKING
+========================================= */
+
+.provider-dashboard .input-group-text {
+    background: #f5f8f6;
+    color: var(--pd-muted);
+}
+
+.provider-dashboard .bg-light.border.rounded-3 {
+    background: #f8fbf9 !important;
+    border-color: var(--pd-border) !important;
+}
+
+/* =========================================
+   PROFILE PAGE
+========================================= */
+
+.provider-dashboard .form-text {
+    color: var(--pd-muted);
+    font-size: 11px;
+}
+
+.provider-dashboard input:disabled {
+    background: #f5f8f6;
+    color: #78877f;
+}
+
+.provider-dashboard .bg-warning-subtle {
+    background: #fff5df !important;
+}
+
+/* =========================================
+   LOADING
+========================================= */
+
+.provider-dashboard .spinner-border.text-success {
+    color: var(--pd-primary) !important;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (min-width: 992px) {
+    .provider-dashboard main {
+        margin-left: 260px !important;
+    }
+
+    .provider-dashboard aside {
+        width: 260px !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .provider-dashboard main {
+        margin-left: 0 !important;
+    }
+
+    .provider-dashboard main > .container-fluid {
+        padding: 22px 16px !important;
+    }
+
+    .provider-dashboard aside {
+        width: 270px !important;
+        z-index: 1050 !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .provider-dashboard main h1.h3 {
+        font-size: 23px;
+    }
+
+    .provider-dashboard .card-body {
+        padding: 17px !important;
+    }
+
+    .provider-dashboard .card-header {
+        padding: 18px 17px 8px !important;
+    }
+
+    .provider-dashboard .card-body .h3 {
+        font-size: 24px;
+    }
+
+    .provider-dashboard .table {
+        min-width: 750px;
+    }
+
+    .provider-dashboard .btn {
+        font-size: 12px;
+    }
+}

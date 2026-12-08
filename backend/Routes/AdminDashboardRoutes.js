@@ -4,14 +4,22 @@ const router = require("express").Router();
 const AdminAuthMiddleware = require("../Middlewares/AdminAuthMiddleware");
 
 const {
-    getAdminDashboardStats
+    getAdminDashboardStats,
+    getAdminReviews
 } = require("../Controllers/AdminDashboardController");
 
-// Protected admin dashboard statistics
+// Dashboard statistics
 router.get(
     "/stats",
     AdminAuthMiddleware,
     getAdminDashboardStats
+);
+
+// Customer reviews and provider ratings
+router.get(
+    "/reviews",
+    AdminAuthMiddleware,
+    getAdminReviews
 );
 
 module.exports = router;

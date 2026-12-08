@@ -53,7 +53,16 @@ const ProviderSchema = new Schema({
     passwordSetupExpires: {
         type: Date,
         default: null
-    }
+    },
+    rating: {
+        type: Number,
+        default: 0
+    },
+
+    reviews: {
+        type: Number,
+        default: 0
+    },
 });
 
 module.exports = {

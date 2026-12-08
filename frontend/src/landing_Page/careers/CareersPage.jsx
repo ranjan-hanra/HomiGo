@@ -1,571 +1,335 @@
 
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import ProviderApplicationForm from "./ProviderApplicationForm";
 
-const careerRoles = [
-    {
-        position: "AC Repair",
-        category: "ac repair",
-        icon: "❄️",
-        description: "Help customers keep their cooling systems running perfectly."
-    },
-    {
-        position: "Appliance Repair",
-        category: "appliance repair",
-        icon: "🔧",
-        description: "Bring everyday home appliances back to life."
-    },
-    {
-        position: "Cleaning",
-        category: "cleaning",
-        icon: "✨",
-        description: "Create cleaner, healthier and happier living spaces."
-    },
-    {
-        position: "Electrician",
-        category: "electrician",
-        icon: "⚡",
-        description: "Make homes safer with reliable electrical services."
-    },
-    {
-        position: "Painting",
-        category: "painting",
-        icon: "🎨",
-        description: "Transform homes with your creativity and expertise."
-    },
-    {
-        position: "Pest Control",
-        category: "pest control",
-        icon: "🛡️",
-        description: "Help families enjoy cleaner and pest-free homes."
-    },
-    {
-        position: "Plumbing",
-        category: "plumbing",
-        icon: "🔩",
-        description: "Keep essential home systems working smoothly."
-    },
-    {
-        position: "Salon",
-        category: "salon",
-        icon: "💇",
-        description: "Deliver professional grooming and beauty services."
-    }
-];
+// Default icon and description for newly created categories
+const defaultCategoryDetails = {
+    icon: "🛠️",
+    description:
+        "Join our professional network and deliver quality home services to customers."
+};
 
-function CareersPage() {
+// Custom details for existing categories
+const categoryDetails = {
+    "ac repair": {
+        icon: "❄️",
+        description:
+            "Help customers keep their cooling systems running perfectly."
+    },
+    "appliance repair": {
+        icon: "🔧",
+        description:
+            "Bring everyday home appliances back to life."
+    },
+    cleaning: {
+        icon: "✨",
+        description:
+            "Create cleaner, healthier and happier living spaces."
+    },
+    electrician: {
+        icon: "⚡",
+        description:
+            "Make homes safer with reliable electrical services."
+    },
+    painting: {
+        icon: "🎨",
+        description:
+            "Transform homes with your creativity and expertise."
+    },
+    "pest control": {
+        icon: "🛡️",
+        description:
+            "Help families enjoy cleaner and pest-free homes."
+    },
+    plumbing: {
+        icon: "🔩",
+        description:
+            "Keep essential home systems working smoothly."
+    },
+    salon: {
+        icon: "💇",
+        description:
+            "Deliver professional grooming and beauty services."
+    }
+};
+
+// Convert category into a readable title
+const formatCategoryName = (category) => {
+    return category
+        .split(" ")
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+};
+
+const CareersPage = () => {
+    const [careerRoles, setCareerRoles] = useState([]);
+    const [loadingCategories, setLoadingCategories] = useState(true);
+    const [categoryError, setCategoryError] = useState("");
+
     const [showForm, setShowForm] = useState(false);
     const [selectedRole, setSelectedRole] = useState("");
 
+    // Fetch categories dynamically from active services
+    const fetchCareerCategories = async () => {
+        try {
+            setLoadingCategories(true);
+            setCategoryError("");
+
+            const response = await axios.get(
+                `${import.meta.env.VITE_API_URL}/allservices`
+            );
+
+            const services = Array.isArray(response.data)
+                ? response.data
+                : [];
+
+            // Extract unique, normalized categories
+            const uniqueCategories = [
+                ...new Set(
+                    services
+                        .map(service =>
+                            String(service.category || "")
+                                .trim()
+                                .toLowerCase()
+                        )
+                        .filter(Boolean)
+                )
+            ].sort();
+
+            const formattedRoles = uniqueCategories.map(category => {
+                const details =
+                    categoryDetails[category] || defaultCategoryDetails;
+
+                return {
+                    category,
+                    position: formatCategoryName(category),
+                    icon: details.icon,
+                    description: details.description
+                };
+            });
+
+            setCareerRoles(formattedRoles);
+
+        } catch (error) {
+            console.error("Career Categories Error:", error);
+
+            setCategoryError(
+                "Unable to load career opportunities. Please try again."
+            );
+        } finally {
+            setLoadingCategories(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchCareerCategories();
+    }, []);
+
+    // Open provider application form
     const openForm = (category = "") => {
         setSelectedRole(category);
         setShowForm(true);
+        document.body.style.overflow = "hidden";
     };
 
+    // Close provider application form
     const closeForm = () => {
         setShowForm(false);
         setSelectedRole("");
+        document.body.style.overflow = "";
     };
 
     return (
-        <div className="hg-careers">
-
-            <style>{`
-                .hg-careers {
-                    --hg-primary: #00BFA5;
-                    --hg-primary-dark: #07977F;
-                    --hg-dark: #103A32;
-                    --hg-text: #24443D;
-                    --hg-muted: #687B76;
-                    --hg-mint: #EAF7F3;
-                    --hg-bg: #F7F9FA;
-
-                    min-height: 100vh;
-                    background: var(--hg-bg);
-                    color: var(--hg-dark);
-                    padding-bottom: 75px;
-                    overflow: hidden;
-                }
-
-                .hg-careers * {
-                    box-sizing: border-box;
-                }
-
-                /* HERO SECTION */
-
-                .hg-careers-hero {
-                    position: relative;
-                    max-width: 1150px;
-                    margin: 35px auto 0;
-                    padding: 90px 6%;
-                    border-radius: 24px;
-                    overflow: hidden;
-
-                    background:
-                        radial-gradient(
-                            circle at 88% 15%,
-                            rgba(0,191,165,.13),
-                            transparent 30%
-                        ),
-                        linear-gradient(
-                            120deg,
-                            #E8F6F1,
-                            #F5FBF8 75%
-                        );
-
-                    border: 1px solid #D3F1E9;
-                    box-shadow: 0 8px 20px rgba(0,191,165,.15);
-                }
-
-                .hg-careers-hero::before {
-                    content: "";
-                    position: absolute;
-                    width: 300px;
-                    height: 300px;
-                    border-radius: 50%;
-                    border: 1px solid rgba(0,191,165,.15);
-                    right: -90px;
-                    top: -130px;
-                    box-shadow:
-                        0 0 0 35px rgba(0,191,165,.035),
-                        0 0 0 75px rgba(0,191,165,.025);
-                }
-
-                .hg-careers-hero::after {
-                    content: "H";
-                    position: absolute;
-                    right: 9%;
-                    bottom: -105px;
-                    font-size: 340px;
-                    line-height: 1;
-                    font-weight: 900;
-                    color: rgba(0,191,165,.045);
-                    pointer-events: none;
-                }
-
-                .hg-hero-content {
-                    max-width: 1150px;
-                    margin: auto;
-                    position: relative;
-                    z-index: 1;
-                }
-
-                .hg-hero-label {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 9px;
-                    padding: 9px 16px;
-                    border-radius: 50px;
-                    background: #D9F3EB;
-                    border: 1px solid #BCE9DC;
-                    color: var(--hg-primary-dark);
-                    font-size: 12px;
-                    font-weight: 800;
-                    letter-spacing: 1.4px;
-                    text-transform: uppercase;
-                }
-
-                .hg-careers-hero h1 {
-                    font-size: clamp(38px, 5.5vw, 66px);
-                    font-weight: 850;
-                    line-height: 1.12;
-                    letter-spacing: -2px;
-                    max-width: 750px;
-                    margin: 27px 0 20px;
-                    color: var(--hg-dark);
-                }
-
-                .hg-careers-hero h1 span {
-                    color: var(--hg-primary-dark);
-                }
-
-                .hg-careers-hero p {
-                    max-width: 570px;
-                    color: #526D65;
-                    font-size: 17px;
-                    line-height: 1.8;
-                    margin-bottom: 30px;
-                }
-
-                .hg-hero-button {
-                    border: none;
-                    background: var(--hg-primary);
-                    color: #063D34;
-                    padding: 16px 25px;
-                    border-radius: 10px;
-                    font-weight: 800;
-                    font-size: 14px;
-                    cursor: pointer;
-                    transition: .25s;
-                    box-shadow: 0 7px 17px rgba(0,191,165,.19);
-                }
-
-                .hg-hero-button:hover {
-                    background: var(--hg-primary-dark);
-                    color: white;
-                    transform: translateY(-3px);
-                    box-shadow: 0 11px 24px rgba(0,150,130,.22);
-                }
-
-                .hg-hero-note {
-                    display: inline-block;
-                    margin-left: 18px;
-                    color: #68827A;
-                    font-size: 13px;
-                }
-
-                /* MAIN CONTENT */
-
-                .hg-careers-content {
-                    max-width: 1150px;
-                    margin: auto;
-                    padding: 0 24px;
-                    position: relative;
-                    z-index: 2;
-                }
-
-                .hg-careers-intro {
-                    text-align: center;
-                    margin: 65px auto 38px;
-                    max-width: 650px;
-                }
-
-                .hg-section-label {
-                    color: var(--hg-primary-dark);
-                    font-size: 12px;
-                    font-weight: 800;
-                    letter-spacing: 2px;
-                    text-transform: uppercase;
-                }
-
-                .hg-careers-intro h2 {
-                    font-size: clamp(27px, 4vw, 39px);
-                    font-weight: 800;
-                    margin: 12px 0;
-                    letter-spacing: -1px;
-                    color: var(--hg-dark);
-                }
-
-                .hg-careers-intro p {
-                    color: var(--hg-muted);
-                    line-height: 1.8;
-                    font-size: 15px;
-                }
-
-                /* ROLE GRID */
-
-                .hg-role-grid {
-                    display: grid;
-                    grid-template-columns: repeat(4, minmax(0, 1fr));
-                    gap: 20px;
-                }
-
-                .hg-role-card {
-                    position: relative;
-                    background: #FFFFFF;
-                    border: 1px solid #E3EFEB;
-                    border-radius: 17px;
-                    padding: 26px 22px;
-                    min-height: 235px;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: flex-start;
-                    transition:
-                        transform .25s,
-                        box-shadow .25s,
-                        border-color .25s;
-                }
-
-                .hg-role-card:hover {
-                    transform: translateY(-7px);
-                    border-color: #8ADFCB;
-                    box-shadow: 0 15px 32px rgba(0,120,100,.10);
-                }
-
-                .hg-role-icon {
-                    width: 54px;
-                    height: 54px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    border-radius: 15px;
-                    background: #E5F7F1;
-                    border: 1px solid #D1F0E6;
-                    font-size: 25px;
-                    margin-bottom: 19px;
-                }
-
-                .hg-role-card h3 {
-                    font-size: 17px;
-                    font-weight: 750;
-                    margin-bottom: 9px;
-                    color: var(--hg-dark);
-                }
-
-                .hg-role-card p {
-                    font-size: 13px;
-                    line-height: 1.7;
-                    color: var(--hg-muted);
-                    margin-bottom: 20px;
-                }
-
-                .hg-role-apply {
-                    margin-top: auto;
-                    border: none;
-                    padding: 0;
-                    background: transparent;
-                    color: var(--hg-primary-dark);
-                    font-size: 13px;
-                    font-weight: 800;
-                    cursor: pointer;
-                }
-
-                .hg-role-apply span {
-                    display: inline-block;
-                    transition: transform .2s;
-                }
-
-                .hg-role-apply:hover {
-                    color: #006D5D;
-                }
-
-                .hg-role-apply:hover span {
-                    transform: translateX(5px);
-                }
-
-                /* BOTTOM CTA */
-
-                .hg-careers-bottom {
-                    margin-top: 70px;
-                    padding: 45px 38px;
-                    border-radius: 20px;
-
-                    background:
-                        radial-gradient(
-                            circle at 95% 10%,
-                            rgba(0,191,165,.12),
-                            transparent 35%
-                        ),
-                        linear-gradient(115deg, #E5F6F0, #F3FBF8);
-
-                    border: 1px solid #CDEDE2;
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 25px;
-                }
-
-                .hg-careers-bottom h2 {
-                    font-size: 26px;
-                    font-weight: 800;
-                    margin-bottom: 9px;
-                    color: var(--hg-dark);
-                }
-
-                .hg-careers-bottom p {
-                    color: #647C74;
-                    margin: 0;
-                    font-size: 14px;
-                    line-height: 1.7;
-                }
-
-                .hg-bottom-button {
-                    flex-shrink: 0;
-                    border: none;
-                    background: var(--hg-primary);
-                    color: #063D34;
-                    border-radius: 10px;
-                    padding: 16px 24px;
-                    font-weight: 800;
-                    cursor: pointer;
-                    transition: .2s;
-                }
-
-                .hg-bottom-button:hover {
-                    background: var(--hg-primary-dark);
-                    color: white;
-                    transform: translateY(-3px);
-                    box-shadow: 0 8px 18px rgba(0,150,130,.18);
-                }
-
-                /* RESPONSIVE DESIGN */
-
-                @media (max-width: 1000px) {
-                    .hg-careers-hero {
-                        margin-left: 22px;
-                        margin-right: 22px;
-                    }
-
-                    .hg-role-grid {
-                        grid-template-columns: repeat(2, minmax(0, 1fr));
-                    }
-                }
-
-                @media (max-width: 600px) {
-                    .hg-careers-hero {
-                        margin: 20px 14px 0;
-                        padding: 65px 23px 75px;
-                        border-radius: 18px;
-                    }
-
-                    .hg-careers-hero h1 {
-                        letter-spacing: -1px;
-                    }
-
-                    .hg-careers-hero p {
-                        font-size: 15px;
-                    }
-
-                    .hg-hero-note {
-                        display: block;
-                        margin: 15px 0 0;
-                    }
-
-                    .hg-careers-content {
-                        padding: 0 17px;
-                    }
-
-                    .hg-careers-intro {
-                        margin-top: 55px;
-                    }
-
-                    .hg-role-grid {
-                        grid-template-columns: 1fr;
-                        gap: 14px;
-                    }
-
-                    .hg-role-card {
-                        min-height: 205px;
-                    }
-
-                    .hg-careers-bottom {
-                        flex-direction: column;
-                        align-items: flex-start;
-                        padding: 30px 23px;
-                        margin-top: 50px;
-                    }
-
-                    .hg-careers-bottom h2 {
-                        font-size: 23px;
-                    }
-
-                    .hg-bottom-button {
-                        width: 100%;
-                    }
-                }
-            `}</style>
-
-            {/* HERO SECTION */}
-            <section className="hg-careers-hero">
-                <div className="hg-hero-content">
-
-                    <div className="hg-hero-label">
-                        <span>✦</span>
-                        HomiGo Careers
-                    </div>
-
-                    <h1>
-                        Your Skills.
-                        <br />
-                        Your Future.
-                        <br />
-                        <span>Your Opportunity.</span>
-                    </h1>
-
-                    <p>
-                        Turn your talent into opportunity.
-                        Join HomiGo and connect your professional
-                        skills with customers who need your expertise.
-                    </p>
-
-                    <button
-                        className="hg-hero-button"
-                        onClick={() => openForm()}
-                    >
-                        Become a HomiGo Professional &nbsp; ↗
-                    </button>
-
-                    <span className="hg-hero-note">
-                        Choose your skills. Apply on your terms.
-                    </span>
-
-                </div>
-            </section>
-
-            {/* MAIN CONTENT */}
-            <main className="hg-careers-content">
-
-                <div className="hg-careers-intro">
-                    <span className="hg-section-label">
-                        Find Your Opportunity
-                    </span>
-
-                    <h2>
-                        Where can you make a difference?
-                    </h2>
-
-                    <p>
-                        Explore our service categories and choose
-                        the professional roles that match your skills.
-                        You can apply for multiple categories at once.
-                    </p>
-                </div>
-
-                {/* SERVICE ROLE GRID */}
-                <div className="hg-role-grid">
-
-                    {careerRoles.map((role) => (
-                        <article
-                            className="hg-role-card"
-                            key={role.category}
-                        >
-                            <div className="hg-role-icon">
-                                {role.icon}
-                            </div>
-
-                            <h3>{role.position}</h3>
-
-                            <p>{role.description}</p>
+        <>
+            <div className="careers-page">
+
+                {/* HERO SECTION */}
+                <section className="careers-hero">
+                    <div className="careers-hero-container">
+
+                        <div className="careers-hero-content">
+                            <span className="careers-eyebrow">
+                                BUILD YOUR FUTURE WITH HOMIGO
+                            </span>
+
+                            <h1>
+                                Turn Your Skills Into
+                                <span> Opportunities.</span>
+                            </h1>
+
+                            <p>
+                                Join HomiGo's growing network of professionals.
+                                Connect with customers, showcase your expertise
+                                and grow your career with flexible work
+                                opportunities.
+                            </p>
 
                             <button
-                                className="hg-role-apply"
-                                onClick={() => openForm(role.category)}
+                                className="careers-primary-btn"
+                                onClick={() => openForm("")}
                             >
-                                Apply for this role
-                                &nbsp;
+                                Become a Professional
                                 <span>→</span>
                             </button>
-                        </article>
-                    ))}
 
-                </div>
+                            <div className="careers-hero-points">
+                                <span>✓ Flexible opportunities</span>
+                                <span>✓ Professional growth</span>
+                                <span>✓ More customers</span>
+                            </div>
+                        </div>
 
-                {/* BOTTOM CTA */}
-                <section className="hg-careers-bottom">
+                        <div className="careers-hero-visual">
+                            <div className="careers-visual-card">
+                                <div className="careers-visual-icon">
+                                    🏡
+                                </div>
 
-                    <div>
+                                <h3>Grow With HomiGo</h3>
+
+                                <p>
+                                    Your skills deserve better opportunities.
+                                    Let's build something great together.
+                                </p>
+
+                                <div className="careers-visual-bottom">
+                                    <span className="careers-dot"></span>
+                                    Opportunities are waiting
+                                </div>
+                            </div>
+
+                            <div className="careers-floating-card careers-floating-one">
+                                <span>⭐</span>
+                                Skilled Professionals
+                            </div>
+
+                            <div className="careers-floating-card careers-floating-two">
+                                <span>🤝</span>
+                                Trusted Network
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                {/* CAREER CATEGORIES */}
+                <section className="careers-roles-section">
+                    <div className="careers-section-heading">
+                        <span className="careers-eyebrow">
+                            EXPLORE OPPORTUNITIES
+                        </span>
+
                         <h2>
-                            Ready to grow with HomiGo?
+                            Find Your <span>Profession</span>
                         </h2>
 
                         <p>
-                            Have multiple skills? No problem.
-                            Select multiple service categories in one application.
+                            Choose the service category that matches your
+                            skills and become a part of the HomiGo network.
                         </p>
                     </div>
 
-                    <button
-                        className="hg-bottom-button"
-                        onClick={() => openForm()}
-                    >
-                        Start Your Application &nbsp; ↗
-                    </button>
+                    {loadingCategories && (
+                        <div className="careers-message">
+                            <div className="careers-loader"></div>
+                            <p>Loading available opportunities...</p>
+                        </div>
+                    )}
 
+                    {!loadingCategories && categoryError && (
+                        <div className="careers-message careers-error">
+                            <p>{categoryError}</p>
+
+                            <button
+                                className="careers-primary-btn"
+                                onClick={fetchCareerCategories}
+                            >
+                                Try Again
+                            </button>
+                        </div>
+                    )}
+
+                    {!loadingCategories &&
+                        !categoryError &&
+                        careerRoles.length === 0 && (
+                            <div className="careers-message">
+                                <div className="careers-empty-icon">
+                                    🔍
+                                </div>
+
+                                <h3>No Opportunities Available</h3>
+
+                                <p>
+                                    There are currently no active service
+                                    categories. Please check again later.
+                                </p>
+                            </div>
+                        )}
+
+                    {!loadingCategories &&
+                        !categoryError &&
+                        careerRoles.length > 0 && (
+                            <div className="careers-roles-grid">
+                                {careerRoles.map((role) => (
+                                    <div
+                                        className="careers-role-card"
+                                        key={role.category}
+                                    >
+                                        <div className="careers-role-icon">
+                                            {role.icon}
+                                        </div>
+
+                                        <h3>{role.position}</h3>
+
+                                        <p>{role.description}</p>
+
+                                        <button
+                                            className="careers-apply-btn"
+                                            onClick={() =>
+                                                openForm(role.category)
+                                            }
+                                        >
+                                            Apply Now
+                                            <span>→</span>
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                 </section>
 
-            </main>
+                {/* BOTTOM CTA */}
+                <section className="careers-cta-section">
+                    <div className="careers-cta-content">
+                        <span className="careers-eyebrow">
+                            YOUR NEXT OPPORTUNITY STARTS HERE
+                        </span>
 
-            {/* APPLICATION FORM */}
+                        <h2>
+                            Ready to Grow With
+                            <span> HomiGo?</span>
+                        </h2>
+
+                        <p>
+                            Take the next step in your professional journey.
+                            Apply today and become a part of our growing
+                            service community.
+                        </p>
+
+                        <button
+                            className="careers-cta-btn"
+                            onClick={() => openForm("")}
+                        >
+                            Join Our Network
+                            <span>→</span>
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+
+            {/* PROVIDER APPLICATION MODAL */}
             {showForm && (
                 <ProviderApplicationForm
                     initialCategory={selectedRole}
@@ -573,8 +337,533 @@ function CareersPage() {
                 />
             )}
 
-        </div>
+            {/* PAGE STYLES */}
+            <style>{`
+
+                .careers-page {
+                    --careers-primary: #00BFA5;
+                    --careers-primary-dark: #07977F;
+                    --careers-heading: #103A32;
+                    --careers-muted: #647873;
+                    --careers-background: #F7F9FA;
+                    width: 100%;
+                    overflow: hidden;
+                    color: var(--careers-heading);
+                    background: #ffffff;
+                    font-family: inherit;
+                }
+
+                .careers-page * {
+                    box-sizing: border-box;
+                }
+
+                /* HERO */
+
+                .careers-hero {
+                    position: relative;
+                    padding: 100px 7%;
+                    background:
+                        radial-gradient(
+                            circle at 85% 20%,
+                            rgba(0, 191, 165, 0.13),
+                            transparent 30%
+                        ),
+                        linear-gradient(
+                            120deg,
+                            #EAF7F3,
+                            #F7FCFA
+                        );
+                }
+
+                .careers-hero-container {
+                    max-width: 1250px;
+                    margin: auto;
+                    display: grid;
+                    grid-template-columns: 1.1fr 0.9fr;
+                    align-items: center;
+                    gap: 70px;
+                }
+
+                .careers-eyebrow {
+                    display: inline-block;
+                    color: var(--careers-primary-dark);
+                    font-size: 11px;
+                    font-weight: 800;
+                    letter-spacing: 2px;
+                    margin-bottom: 18px;
+                }
+
+                .careers-hero-content h1 {
+                    max-width: 650px;
+                    font-size: clamp(38px, 5vw, 64px);
+                    line-height: 1.12;
+                    font-weight: 850;
+                    letter-spacing: -2px;
+                    color: var(--careers-heading);
+                    margin: 0 0 24px;
+                }
+
+                .careers-hero-content h1 span,
+                .careers-section-heading h2 span,
+                .careers-cta-content h2 span {
+                    color: var(--careers-primary-dark);
+                }
+
+                .careers-hero-content > p {
+                    max-width: 560px;
+                    color: var(--careers-muted);
+                    font-size: 16px;
+                    line-height: 1.8;
+                    margin-bottom: 30px;
+                }
+
+                .careers-primary-btn,
+                .careers-cta-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 18px;
+                    border: none;
+                    border-radius: 9px;
+                    padding: 15px 24px;
+                    background: var(--careers-primary-dark);
+                    color: #ffffff;
+                    font-size: 14px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: 0.25s ease;
+                }
+
+                .careers-primary-btn:hover,
+                .careers-cta-btn:hover {
+                    background: var(--careers-heading);
+                    transform: translateY(-3px);
+                    box-shadow: 0 10px 25px rgba(16, 58, 50, 0.16);
+                }
+
+                .careers-primary-btn span,
+                .careers-cta-btn span {
+                    font-size: 20px;
+                }
+
+                .careers-hero-points {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 20px;
+                    margin-top: 30px;
+                }
+
+                .careers-hero-points span {
+                    color: #42645C;
+                    font-size: 12px;
+                    font-weight: 650;
+                }
+
+                /* HERO VISUAL */
+
+                .careers-hero-visual {
+                    position: relative;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    min-height: 380px;
+                }
+
+                .careers-visual-card {
+                    width: 330px;
+                    min-height: 310px;
+                    padding: 35px;
+                    border: 1px solid rgba(0, 191, 165, 0.15);
+                    border-radius: 25px;
+                    background: rgba(255, 255, 255, 0.85);
+                    box-shadow: 0 25px 65px rgba(16, 58, 50, 0.10);
+                    text-align: center;
+                }
+
+                .careers-visual-icon {
+                    width: 90px;
+                    height: 90px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto 22px;
+                    border-radius: 25px;
+                    background: #E1F7F1;
+                    font-size: 43px;
+                }
+
+                .careers-visual-card h3 {
+                    font-size: 23px;
+                    font-weight: 800;
+                    margin-bottom: 12px;
+                }
+
+                .careers-visual-card p {
+                    color: var(--careers-muted);
+                    font-size: 13px;
+                    line-height: 1.7;
+                }
+
+                .careers-visual-bottom {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    margin-top: 22px;
+                    color: var(--careers-primary-dark);
+                    font-size: 11px;
+                    font-weight: 750;
+                }
+
+                .careers-dot {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    background: var(--careers-primary);
+                }
+
+                .careers-floating-card {
+                    position: absolute;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 13px 17px;
+                    border-radius: 12px;
+                    background: #ffffff;
+                    box-shadow: 0 12px 35px rgba(16, 58, 50, 0.12);
+                    color: var(--careers-heading);
+                    font-size: 12px;
+                    font-weight: 750;
+                }
+
+                .careers-floating-card span {
+                    font-size: 20px;
+                }
+
+                .careers-floating-one {
+                    top: 30px;
+                    right: -10px;
+                }
+
+                .careers-floating-two {
+                    bottom: 30px;
+                    left: -10px;
+                }
+
+                /* CAREER ROLES */
+
+                .careers-roles-section {
+                    padding: 90px 7%;
+                    background: #ffffff;
+                }
+
+                .careers-section-heading {
+                    max-width: 650px;
+                    margin: 0 auto 55px;
+                    text-align: center;
+                }
+
+                .careers-section-heading h2 {
+                    color: var(--careers-heading);
+                    font-size: clamp(30px, 4vw, 43px);
+                    font-weight: 850;
+                    letter-spacing: -1px;
+                    margin: 0 0 15px;
+                }
+
+                .careers-section-heading p {
+                    color: var(--careers-muted);
+                    font-size: 15px;
+                    line-height: 1.8;
+                    margin: 0;
+                }
+
+                .careers-roles-grid {
+                    max-width: 1250px;
+                    margin: auto;
+                    display: grid;
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                    gap: 22px;
+                }
+
+                .careers-role-card {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    min-height: 260px;
+                    padding: 27px 24px;
+                    border: 1px solid #E7EFEC;
+                    border-radius: 16px;
+                    background: #ffffff;
+                    transition: 0.3s ease;
+                }
+
+                .careers-role-card:hover {
+                    transform: translateY(-7px);
+                    border-color: rgba(0, 191, 165, 0.5);
+                    box-shadow: 0 18px 40px rgba(16, 58, 50, 0.09);
+                }
+
+                .careers-role-icon {
+                    width: 57px;
+                    height: 57px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin-bottom: 21px;
+                    border-radius: 15px;
+                    background: #EAF7F3;
+                    font-size: 27px;
+                }
+
+                .careers-role-card h3 {
+                    color: var(--careers-heading);
+                    font-size: 17px;
+                    font-weight: 800;
+                    margin: 0 0 10px;
+                }
+
+                .careers-role-card p {
+                    color: var(--careers-muted);
+                    font-size: 12px;
+                    line-height: 1.7;
+                    margin: 0 0 22px;
+                    flex-grow: 1;
+                }
+
+                .careers-apply-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 9px;
+                    padding: 0;
+                    border: none;
+                    background: transparent;
+                    color: var(--careers-primary-dark);
+                    font-size: 12px;
+                    font-weight: 800;
+                    cursor: pointer;
+                    transition: 0.2s ease;
+                }
+
+                .careers-apply-btn span {
+                    font-size: 17px;
+                }
+
+                .careers-apply-btn:hover {
+                    color: var(--careers-heading);
+                    gap: 14px;
+                }
+
+                /* LOADING / EMPTY / ERROR */
+
+                .careers-message {
+                    max-width: 600px;
+                    margin: 35px auto;
+                    padding: 35px 20px;
+                    text-align: center;
+                    color: var(--careers-muted);
+                }
+
+                .careers-message h3 {
+                    color: var(--careers-heading);
+                    font-weight: 800;
+                }
+
+                .careers-message p {
+                    line-height: 1.7;
+                }
+
+                .careers-message .careers-primary-btn {
+                    margin-top: 12px;
+                }
+
+                .careers-empty-icon {
+                    margin-bottom: 15px;
+                    font-size: 40px;
+                }
+
+                .careers-loader {
+                    width: 38px;
+                    height: 38px;
+                    margin: 0 auto 17px;
+                    border: 4px solid #DDF1EB;
+                    border-top-color: var(--careers-primary-dark);
+                    border-radius: 50%;
+                    animation: careers-spin 0.8s linear infinite;
+                }
+
+                @keyframes careers-spin {
+                    to {
+                        transform: rotate(360deg);
+                    }
+                }
+
+                /* BOTTOM CTA */
+
+                .careers-cta-section {
+                    padding: 75px 7%;
+                    background:
+                        radial-gradient(
+                            circle at 85% 20%,
+                            rgba(0, 191, 165, 0.17),
+                            transparent 30%
+                        ),
+                        #103A32;
+                    text-align: center;
+                }
+
+                .careers-cta-content {
+                    max-width: 720px;
+                    margin: auto;
+                }
+
+                .careers-cta-content .careers-eyebrow {
+                    color: #79E4CF;
+                }
+
+                .careers-cta-content h2 {
+                    color: #ffffff;
+                    font-size: clamp(30px, 4vw, 44px);
+                    font-weight: 850;
+                    letter-spacing: -1px;
+                    margin: 0 0 18px;
+                }
+
+                .careers-cta-content h2 span {
+                    color: #63DFC6;
+                }
+
+                .careers-cta-content p {
+                    max-width: 600px;
+                    margin: 0 auto 28px;
+                    color: #C6DED7;
+                    font-size: 14px;
+                    line-height: 1.8;
+                }
+
+                .careers-cta-btn {
+                    background: var(--careers-primary);
+                    color: #103A32;
+                }
+
+                .careers-cta-btn:hover {
+                    background: #ffffff;
+                    color: var(--careers-heading);
+                }
+
+                /* RESPONSIVE */
+
+                @media (max-width: 1000px) {
+                    .careers-hero-container {
+                        gap: 35px;
+                    }
+
+                    .careers-roles-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                    }
+                }
+
+                @media (max-width: 768px) {
+                    .careers-hero {
+                        padding: 70px 6%;
+                    }
+
+                    .careers-hero-container {
+                        grid-template-columns: 1fr;
+                        gap: 35px;
+                    }
+
+                    .careers-hero-content {
+                        text-align: center;
+                    }
+
+                    .careers-hero-content > p {
+                        margin-left: auto;
+                        margin-right: auto;
+                    }
+
+                    .careers-hero-points {
+                        justify-content: center;
+                    }
+
+                    .careers-hero-visual {
+                        min-height: 340px;
+                    }
+
+                    .careers-floating-one {
+                        right: 0;
+                    }
+
+                    .careers-floating-two {
+                        left: 0;
+                    }
+
+                    .careers-roles-section {
+                        padding: 65px 6%;
+                    }
+
+                    .careers-section-heading {
+                        margin-bottom: 38px;
+                    }
+
+                    .careers-cta-section {
+                        padding: 65px 6%;
+                    }
+                }
+
+                @media (max-width: 480px) {
+                    .careers-hero-content h1 {
+                        font-size: 38px;
+                        letter-spacing: -1.3px;
+                    }
+
+                    .careers-hero-content > p {
+                        font-size: 14px;
+                    }
+
+                    .careers-hero-points {
+                        gap: 12px;
+                    }
+
+                    .careers-hero-points span {
+                        font-size: 10px;
+                    }
+
+                    .careers-visual-card {
+                        width: 90%;
+                        padding: 27px 20px;
+                    }
+
+                    .careers-floating-card {
+                        padding: 10px 12px;
+                        font-size: 10px;
+                    }
+
+                    .careers-roles-grid {
+                        grid-template-columns: 1fr;
+                        gap: 15px;
+                    }
+
+                    .careers-role-card {
+                        min-height: 230px;
+                    }
+
+                    .careers-section-heading h2 {
+                        font-size: 31px;
+                    }
+
+                    .careers-section-heading p {
+                        font-size: 13px;
+                    }
+
+                    .careers-cta-content h2 {
+                        font-size: 32px;
+                    }
+                }
+
+            `}</style>
+        </>
     );
-}
+};
 
 export default CareersPage;

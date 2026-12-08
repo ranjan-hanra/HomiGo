@@ -1,28 +1,30 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import "./ProviderApplicationForm.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const categories = [
-    { label: "AC Repair", value: "ac repair" },
-    { label: "Appliance Repair", value: "appliance repair" },
-    { label: "Cleaning", value: "cleaning" },
-    { label: "Electrician", value: "electrician" },
-    { label: "Painting", value: "painting" },
-    { label: "Pest Control", value: "pest control" },
-    { label: "Plumbing", value: "plumbing" },
-    { label: "Salon", value: "salon" }
-];
+// Format category names for display
+const formatCategoryName = (category) => {
+    return category
+        .split(" ")
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+};
 
 function ProviderApplicationForm({ initialCategory, onClose }) {
+
+    const [categories, setCategories] = useState([]);
+    const [loadingCategories, setLoadingCategories] = useState(true);
 
     const [formData, setFormData] = useState({
         fullname: "",
         email: "",
         phoneNo: "",
-        categories: initialCategory ? [initialCategory] : [],
+        categories: initialCategory
+            ? [initialCategory.trim().toLowerCase()]
+            : [],
         experience: "",
         address: "",
         message: ""
@@ -32,6 +34,53 @@ function ProviderApplicationForm({ initialCategory, onClose }) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
 
+    // Fetch categories dynamically from active services
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                setLoadingCategories(true);
+
+                const response = await axios.get(
+                    `${API_URL}/allservices`
+                );
+
+                const services = Array.isArray(response.data)
+                    ? response.data
+                    : [];
+
+                const uniqueCategories = [
+                    ...new Set(
+                        services
+                            .map(service =>
+                                String(service.category || "")
+                                    .trim()
+                                    .toLowerCase()
+                            )
+                            .filter(Boolean)
+                    )
+                ].sort();
+
+                const formattedCategories = uniqueCategories.map(category => ({
+                    label: formatCategoryName(category),
+                    value: category
+                }));
+
+                setCategories(formattedCategories);
+
+            } catch (err) {
+                console.error("Fetch Application Categories Error:", err);
+                setError(
+                    "Unable to load service categories. Please try again."
+                );
+            } finally {
+                setLoadingCategories(false);
+            }
+        };
+
+        fetchCategories();
+    }, []);
+
+    // Handle text input changes
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -41,6 +90,7 @@ function ProviderApplicationForm({ initialCategory, onClose }) {
         }));
     };
 
+    // Handle multiple category selection
     const handleCategoryChange = (category) => {
         setFormData(prev => {
             const alreadySelected =
@@ -57,6 +107,7 @@ function ProviderApplicationForm({ initialCategory, onClose }) {
         });
     };
 
+    // Submit provider application
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -82,6 +133,9 @@ function ProviderApplicationForm({ initialCategory, onClose }) {
                     fullname: formData.fullname.trim(),
                     email: formData.email.trim().toLowerCase(),
                     phoneNo: formData.phoneNo.trim(),
+                    categories: formData.categories.map(category =>
+                        category.trim().toLowerCase()
+                    ),
                     experience: formData.experience.trim(),
                     address: formData.address.trim(),
                     message: formData.message.trim()
@@ -90,6 +144,11 @@ function ProviderApplicationForm({ initialCategory, onClose }) {
 
             if (response.data.success) {
                 setSuccess(true);
+            } else {
+                setError(
+                    response.data.message ||
+                    "Unable to submit your application."
+                );
             }
 
         } catch (err) {
@@ -210,34 +269,46 @@ function ProviderApplicationForm({ initialCategory, onClose }) {
                                     You can select multiple roles.
                                 </p>
 
-                                <div className="application-categories">
-                                    {categories.map(category => (
-                                        <label
-                                            key={category.value}
-                                            className={`category-option ${
-                                                formData.categories.includes(
-                                                    category.value
-                                                ) ? "selected" : ""
-                                            }`}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={formData.categories.includes(
-                                                    category.value
-                                                )}
-                                                onChange={() =>
-                                                    handleCategoryChange(
-                                                        category.value
-                                                    )
-                                                }
-                                            />
+                                {loadingCategories ? (
+                                    <p className="application-hint">
+                                        Loading available service categories...
+                                    </p>
+                                ) : categories.length > 0 ? (
+                                    <div className="application-categories">
 
-                                            <span>
-                                                {category.label}
-                                            </span>
-                                        </label>
-                                    ))}
-                                </div>
+                                        {categories.map(category => (
+                                            <label
+                                                key={category.value}
+                                                className={`category-option ${
+                                                    formData.categories.includes(
+                                                        category.value
+                                                    ) ? "selected" : ""
+                                                }`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formData.categories.includes(
+                                                        category.value
+                                                    )}
+                                                    onChange={() =>
+                                                        handleCategoryChange(
+                                                            category.value
+                                                        )
+                                                    }
+                                                />
+
+                                                <span>
+                                                    {category.label}
+                                                </span>
+                                            </label>
+                                        ))}
+
+                                    </div>
+                                ) : (
+                                    <p className="application-hint">
+                                        No active service categories are currently available.
+                                    </p>
+                                )}
                             </div>
 
                             <div className="application-field">
@@ -289,7 +360,11 @@ function ProviderApplicationForm({ initialCategory, onClose }) {
                             <button
                                 type="submit"
                                 className="application-submit-btn"
-                                disabled={loading}
+                                disabled={
+                                    loading ||
+                                    loadingCategories ||
+                                    categories.length === 0
+                                }
                             >
                                 {loading
                                     ? "Submitting..."

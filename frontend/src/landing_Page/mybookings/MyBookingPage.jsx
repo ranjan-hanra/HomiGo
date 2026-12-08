@@ -12,9 +12,24 @@ const MyBookingPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [expandedId, setExpandedId] = useState(null);
+
+    // Cancellation states
     const [cancelTarget, setCancelTarget] = useState(null);
     const [cancellingId, setCancellingId] = useState(null);
+
+    // General success message
     const [successMessage, setSuccessMessage] = useState("");
+
+    // Review states
+    const [reviewTarget, setReviewTarget] = useState(null);
+    const [reviewRating, setReviewRating] = useState(0);
+    const [reviewComment, setReviewComment] = useState("");
+    const [submittingReview, setSubmittingReview] = useState(false);
+    const [reviewError, setReviewError] = useState("");
+
+    // ---------------------------------
+    // FETCH BOOKINGS
+    // ---------------------------------
 
     const fetchBookings = useCallback(async () => {
         try {
@@ -27,6 +42,7 @@ const MyBookingPage = () => {
             }
         } catch (err) {
             console.error("Fetch bookings error:", err);
+
             setError(
                 err.response?.data?.message ||
                 "Unable to load your orders."
@@ -73,7 +89,10 @@ const MyBookingPage = () => {
                     )
                 );
 
-                setSuccessMessage("Your booking has been cancelled successfully.");
+                setSuccessMessage(
+                    "Your booking has been cancelled successfully."
+                );
+
                 setCancelTarget(null);
             }
         } catch (err) {
@@ -81,9 +100,80 @@ const MyBookingPage = () => {
                 err.response?.data?.message ||
                 "Unable to cancel this booking."
             );
+
             setCancelTarget(null);
         } finally {
             setCancellingId(null);
+        }
+    };
+
+    // ---------------------------------
+    // SUBMIT REVIEW
+    // ---------------------------------
+
+    const handleSubmitReview = async (e) => {
+        e.preventDefault();
+
+        if (!reviewTarget) return;
+
+        if (reviewRating < 1 || reviewRating > 5) {
+            setReviewError(
+                "Please select a rating between 1 and 5 stars."
+            );
+            return;
+        }
+
+        if (!reviewComment.trim()) {
+            setReviewError("Please write your feedback.");
+            return;
+        }
+
+        try {
+            setSubmittingReview(true);
+            setReviewError("");
+
+            const response = await api.post(
+                `/api/reviews/${reviewTarget._id}`,
+                {
+                    rating: reviewRating,
+                    comment: reviewComment.trim()
+                }
+            );
+
+            if (response.data.success) {
+                setBookings((previous) =>
+                    previous.map((booking) =>
+                        booking._id === reviewTarget._id
+                            ? {
+                                ...booking,
+                                reviewSubmitted: true,
+                                review: response.data.review || {
+                                    rating: reviewRating,
+                                    comment: reviewComment.trim()
+                                }
+                            }
+                            : booking
+                    )
+                );
+
+                setSuccessMessage(
+                    "Thank you! Your review has been submitted successfully."
+                );
+
+                setReviewTarget(null);
+                setReviewRating(0);
+                setReviewComment("");
+                setReviewError("");
+            }
+        } catch (err) {
+            console.error("Review submission error:", err);
+
+            setReviewError(
+                err.response?.data?.message ||
+                "Unable to submit your review. Please try again."
+            );
+        } finally {
+            setSubmittingReview(false);
         }
     };
 
@@ -409,6 +499,77 @@ const MyBookingPage = () => {
                     color: #777;
                 }
 
+                /* REVIEW BUTTON */
+
+                .order-review-btn {
+                    background: #087d68;
+                    color: white;
+                    border: 1px solid #087d68;
+                    border-radius: 7px;
+                    padding: 9px 16px;
+                    font-size: 13px;
+                    font-weight: 650;
+                    transition: .2s ease;
+                }
+
+                .order-review-btn:hover {
+                    background: #065f50;
+                    border-color: #065f50;
+                }
+
+                /* REVIEW MODAL */
+
+                .order-review-modal {
+                    background: white;
+                    border-radius: 15px;
+                    width: 100%;
+                    max-width: 450px;
+                    padding: 25px;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                }
+
+                .order-review-stars {
+                    display: flex;
+                    justify-content: center;
+                    gap: 8px;
+                    margin: 18px 0;
+                }
+
+                .order-review-star {
+                    border: none;
+                    background: transparent;
+                    color: #d5d5d5;
+                    font-size: 34px;
+                    cursor: pointer;
+                    padding: 0 2px;
+                    transition: transform .15s ease, color .15s ease;
+                }
+
+                .order-review-star.active {
+                    color: #f5b400;
+                }
+
+                .order-review-star:hover {
+                    transform: scale(1.15);
+                }
+
+                .order-review-textarea {
+                    width: 100%;
+                    min-height: 115px;
+                    resize: vertical;
+                    border: 1px solid #dce3e0;
+                    border-radius: 9px;
+                    padding: 12px;
+                    font-size: 13px;
+                    outline: none;
+                }
+
+                .order-review-textarea:focus {
+                    border-color: #087d68;
+                    box-shadow: 0 0 0 3px rgba(8,125,104,.10);
+                }
+
                 @media(max-width: 576px) {
                     .order-history-page {
                         padding-top: 16px;
@@ -446,8 +607,10 @@ const MyBookingPage = () => {
                     <div className="d-flex justify-content-between align-items-center gap-3">
 
                         <div>
-                            <div className="small mb-2"
-                                style={{ color: "#b9e9dc" }}>
+                            <div
+                                className="small mb-2"
+                                style={{ color: "#b9e9dc" }}
+                            >
                                 HOMIGO / MY ACCOUNT
                             </div>
 
@@ -455,17 +618,21 @@ const MyBookingPage = () => {
                                 My Orders
                             </h3>
 
-                            <p className="small mb-0"
-                                style={{ color: "#d5eae4" }}>
+                            <p
+                                className="small mb-0"
+                                style={{ color: "#d5eae4" }}
+                            >
                                 Track, manage and review your service bookings.
                             </p>
                         </div>
 
-                        <div className="text-center rounded-3 px-3 py-2"
+                        <div
+                            className="text-center rounded-3 px-3 py-2"
                             style={{
                                 background: "rgba(255,255,255,.13)",
                                 minWidth: 80
-                            }}>
+                            }}
+                        >
                             <div className="small">Total Orders</div>
                             <div className="fs-3 fw-bold">
                                 {bookings.length}
@@ -480,12 +647,19 @@ const MyBookingPage = () => {
                 {successMessage && (
                     <div className="alert alert-success py-2">
                         ✓ {successMessage}
+                        <button
+                            type="button"
+                            className="btn-close float-end"
+                            aria-label="Close"
+                            onClick={() => setSuccessMessage("")}
+                        />
                     </div>
                 )}
 
                 {error && (
                     <div className="alert alert-danger d-flex justify-content-between align-items-center">
                         <span>{error}</span>
+
                         <button
                             className="btn btn-sm btn-outline-danger"
                             onClick={fetchBookings}
@@ -513,11 +687,19 @@ const MyBookingPage = () => {
                 {bookings.length === 0 && !error ? (
                     <div className="order-empty shadow-sm">
                         <div className="display-4 mb-3">📦</div>
-                        <h5 className="fw-bold">No orders found</h5>
+
+                        <h5 className="fw-bold">
+                            No orders found
+                        </h5>
+
                         <p className="text-muted small">
                             Your service bookings will appear here.
                         </p>
-                        <a href="/services" className="btn btn-success btn-sm px-4">
+
+                        <a
+                            href="/services"
+                            className="btn btn-success btn-sm px-4"
+                        >
                             Explore Services
                         </a>
                     </div>
@@ -535,7 +717,10 @@ const MyBookingPage = () => {
                                 expandedId === booking._id;
 
                             return (
-                                <div className="order-card" key={booking._id}>
+                                <div
+                                    className="order-card"
+                                    key={booking._id}
+                                >
 
                                     {/* COMPACT ORDER ROW */}
 
@@ -575,6 +760,7 @@ const MyBookingPage = () => {
                                                 </div>
 
                                                 <div className="d-flex align-items-center flex-wrap gap-2">
+
                                                     <span className={`payment-status ${paymentClass}`}>
                                                         {paymentLabel}
                                                     </span>
@@ -582,11 +768,13 @@ const MyBookingPage = () => {
                                                     <span className="order-meta">
                                                         Qty: {booking.quantity || 1}
                                                     </span>
+
                                                 </div>
 
                                             </div>
 
                                             <div className="text-end">
+
                                                 <div className="order-price">
                                                     {formatMoney(booking.totalAmount)}
                                                 </div>
@@ -595,7 +783,9 @@ const MyBookingPage = () => {
                                                     className="order-view-btn mt-2"
                                                     onClick={() =>
                                                         setExpandedId(
-                                                            isExpanded ? null : booking._id
+                                                            isExpanded
+                                                                ? null
+                                                                : booking._id
                                                         )
                                                     }
                                                 >
@@ -603,6 +793,7 @@ const MyBookingPage = () => {
                                                         ? "Hide Details ↑"
                                                         : "View Details ↓"}
                                                 </button>
+
                                             </div>
 
                                         </div>
@@ -621,6 +812,7 @@ const MyBookingPage = () => {
                                                         <div className="order-detail-label">
                                                             Booking Date
                                                         </div>
+
                                                         <div className="order-detail-value">
                                                             {formatDate(booking.bookingDate)}
                                                         </div>
@@ -632,6 +824,7 @@ const MyBookingPage = () => {
                                                         <div className="order-detail-label">
                                                             Booking Time
                                                         </div>
+
                                                         <div className="order-detail-value">
                                                             {booking.bookingTime || "N/A"}
                                                         </div>
@@ -643,6 +836,7 @@ const MyBookingPage = () => {
                                                         <div className="order-detail-label">
                                                             Quantity
                                                         </div>
+
                                                         <div className="order-detail-value">
                                                             {booking.quantity || 1}
                                                         </div>
@@ -654,6 +848,7 @@ const MyBookingPage = () => {
                                                         <div className="order-detail-label">
                                                             Payment Status
                                                         </div>
+
                                                         <div className="order-detail-value">
                                                             {paymentLabel}
                                                         </div>
@@ -665,16 +860,19 @@ const MyBookingPage = () => {
                                             {/* PROVIDER */}
 
                                             <div className="order-detail-item mb-3">
+
                                                 <div className="order-detail-label">
                                                     SERVICE PROVIDER
                                                 </div>
 
                                                 {booking.provider ? (
                                                     <div className="d-flex justify-content-between align-items-center gap-2">
+
                                                         <div>
                                                             <div className="fw-bold">
                                                                 {booking.provider.name}
                                                             </div>
+
                                                             <div className="small text-muted">
                                                                 {booking.provider.phoneNo || "Phone unavailable"}
                                                             </div>
@@ -688,6 +886,7 @@ const MyBookingPage = () => {
                                                                 ☎ Call
                                                             </a>
                                                         )}
+
                                                     </div>
                                                 ) : (
                                                     <div className="small text-muted">
@@ -696,30 +895,39 @@ const MyBookingPage = () => {
                                                             : "Searching for an available provider..."}
                                                     </div>
                                                 )}
+
                                             </div>
 
                                             {/* ADDRESS */}
 
                                             <div className="order-detail-item mb-3">
+
                                                 <div className="order-detail-label">
                                                     SERVICE ADDRESS
                                                 </div>
+
                                                 <div className="order-detail-value">
                                                     {booking.address || "N/A"}
                                                 </div>
+
                                             </div>
 
                                             {/* AMOUNT */}
 
                                             <div className="order-detail-item mb-3">
+
                                                 <div className="d-flex justify-content-between align-items-center">
+
                                                     <span className="order-detail-label mb-0">
                                                         TOTAL AMOUNT
                                                     </span>
+
                                                     <strong className="order-price">
                                                         {formatMoney(booking.totalAmount)}
                                                     </strong>
+
                                                 </div>
+
                                             </div>
 
                                             {/* START OTP */}
@@ -728,6 +936,7 @@ const MyBookingPage = () => {
                                                 booking.startOTP &&
                                                 !booking.startOtpVerified && (
                                                     <div className="order-otp mb-3">
+
                                                         <div className="fw-bold text-success">
                                                             🔐 Start Service OTP
                                                         </div>
@@ -740,6 +949,7 @@ const MyBookingPage = () => {
                                                         <div className="order-otp-code">
                                                             {booking.startOTP}
                                                         </div>
+
                                                     </div>
                                                 )}
 
@@ -747,6 +957,7 @@ const MyBookingPage = () => {
 
                                             {booking.status === "in_progress" && (
                                                 <div className="order-otp mb-3">
+
                                                     <div className="fw-bold text-success">
                                                         🔐 Completion OTP
                                                     </div>
@@ -758,6 +969,7 @@ const MyBookingPage = () => {
                                                                 Share only after the service
                                                                 has been completed.
                                                             </div>
+
                                                             <div className="order-otp-code">
                                                                 {booking.completionOTP}
                                                             </div>
@@ -767,14 +979,47 @@ const MyBookingPage = () => {
                                                             Completion code is not available yet.
                                                         </div>
                                                     )}
+
                                                 </div>
                                             )}
 
+                                            {/* COMPLETED AND REVIEW */}
+
                                             {booking.status === "completed" && (
-                                                <div className="alert alert-success py-2 mb-3">
-                                                    ✓ Your service has been completed.
+                                                <div className="mb-3">
+
+                                                    <div className="alert alert-success py-2 mb-2">
+                                                        ✓ Your service has been completed.
+                                                    </div>
+
+                                                    {booking.reviewSubmitted ? (
+                                                        <div className="alert alert-info py-2 mb-0">
+                                                            ⭐ Thank you! You have already submitted your review.
+
+                                                            {booking.review?.rating && (
+                                                                <div className="mt-1">
+                                                                    Your rating: {"★".repeat(booking.review.rating)}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        <button
+                                                            className="order-review-btn"
+                                                            onClick={() => {
+                                                                setReviewTarget(booking);
+                                                                setReviewRating(0);
+                                                                setReviewComment("");
+                                                                setReviewError("");
+                                                            }}
+                                                        >
+                                                            ⭐ Rate & Review This Service
+                                                        </button>
+                                                    )}
+
                                                 </div>
                                             )}
+
+                                            {/* CANCELLED */}
 
                                             {booking.status === "cancelled" && (
                                                 <div className="alert alert-danger py-2 mb-3">
@@ -808,7 +1053,7 @@ const MyBookingPage = () => {
 
             </div>
 
-            {/* CONFIRMATION MODAL */}
+            {/* CANCELLATION CONFIRMATION MODAL */}
 
             {cancelTarget && (
                 <div
@@ -821,18 +1066,24 @@ const MyBookingPage = () => {
                         className="order-modal"
                         onClick={(e) => e.stopPropagation()}
                     >
+
                         <div className="text-center mb-3">
+
                             <div className="fs-1 mb-2">⚠️</div>
+
                             <h5 className="fw-bold">
                                 Cancel this order?
                             </h5>
+
                             <p className="text-muted small">
                                 Are you sure you want to cancel
                                 <strong> {cancelTarget.serviceName} </strong>?
                             </p>
+
                         </div>
 
                         <div className="d-flex gap-2">
+
                             <button
                                 className="btn btn-light border flex-fill"
                                 disabled={cancellingId === cancelTarget._id}
@@ -850,7 +1101,144 @@ const MyBookingPage = () => {
                                     ? "Cancelling..."
                                     : "Yes, Cancel"}
                             </button>
+
                         </div>
+
+                    </div>
+                </div>
+            )}
+
+            {/* REVIEW MODAL */}
+
+            {reviewTarget && (
+                <div
+                    className="order-modal-backdrop"
+                    onClick={() => {
+                        if (!submittingReview) {
+                            setReviewTarget(null);
+                            setReviewError("");
+                        }
+                    }}
+                >
+                    <div
+                        className="order-review-modal"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+
+                        <div className="text-center mb-3">
+
+                            <div className="fs-1 mb-2">⭐</div>
+
+                            <h5 className="fw-bold">
+                                Rate Your Experience
+                            </h5>
+
+                            <p className="text-muted small mb-1">
+                                How was your experience with
+                            </p>
+
+                            <div className="fw-bold text-success">
+                                {reviewTarget.serviceName || "This Service"}
+                            </div>
+
+                            <p className="text-muted small mt-2 mb-0">
+                                Your rating will contribute to both the
+                                service and provider ratings.
+                            </p>
+
+                        </div>
+
+                        <form onSubmit={handleSubmitReview}>
+
+                            {/* STAR RATING */}
+
+                            <div className="order-review-stars">
+
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                    <button
+                                        key={star}
+                                        type="button"
+                                        className={`order-review-star ${
+                                            star <= reviewRating ? "active" : ""
+                                        }`}
+                                        onClick={() => setReviewRating(star)}
+                                        aria-label={`Rate ${star} out of 5`}
+                                        disabled={submittingReview}
+                                    >
+                                        ★
+                                    </button>
+                                ))}
+
+                            </div>
+
+                            <div className="text-center small text-muted mb-3">
+                                {reviewRating === 0
+                                    ? "Select your rating"
+                                    : `${reviewRating} out of 5 stars`}
+                            </div>
+
+                            {/* WRITTEN FEEDBACK */}
+
+                            <label className="form-label fw-semibold small">
+                                Write Your Review
+                            </label>
+
+                            <textarea
+                                className="order-review-textarea"
+                                placeholder="Tell us about your service experience..."
+                                value={reviewComment}
+                                onChange={(e) =>
+                                    setReviewComment(e.target.value)
+                                }
+                                maxLength={1000}
+                                required
+                                disabled={submittingReview}
+                            />
+
+                            <div className="text-end text-muted small mt-1 mb-3">
+                                {reviewComment.length}/1000
+                            </div>
+
+                            {reviewError && (
+                                <div className="alert alert-danger py-2 small">
+                                    {reviewError}
+                                </div>
+                            )}
+
+                            {/* ACTION BUTTONS */}
+
+                            <div className="d-flex gap-2">
+
+                                <button
+                                    type="button"
+                                    className="btn btn-light border flex-fill"
+                                    disabled={submittingReview}
+                                    onClick={() => {
+                                        setReviewTarget(null);
+                                        setReviewError("");
+                                    }}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="btn btn-success flex-fill"
+                                    disabled={
+                                        submittingReview ||
+                                        reviewRating === 0 ||
+                                        !reviewComment.trim()
+                                    }
+                                >
+                                    {submittingReview
+                                        ? "Submitting..."
+                                        : "Submit Review"}
+                                </button>
+
+                            </div>
+
+                        </form>
+
                     </div>
                 </div>
             )}

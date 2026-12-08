@@ -291,8 +291,42 @@ const updateAdminServiceStatus = async (req, res) => {
     }
 };
 
+// ----------------------------------
+// GET ALL SERVICE CATEGORIES
+// ----------------------------------
+
+const getAdminServiceCategories = async (req, res) => {
+    try {
+        const categories = await ServicesModel.distinct("category", {
+            category: { $exists: true, $ne: "" }
+        });
+
+        const formattedCategories = categories
+            .map(category => String(category).trim().toLowerCase())
+            .filter(Boolean);
+
+        const uniqueCategories = [...new Set(formattedCategories)]
+            .sort((a, b) => a.localeCompare(b));
+
+        return res.status(200).json({
+            success: true,
+            categories: uniqueCategories
+        });
+
+    } catch (error) {
+        console.error("Admin Get Service Categories Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch service categories"
+        });
+    }
+};
+
+
 
 module.exports = {
+    getAdminServiceCategories,
     getAdminServices,
     createAdminService,
     updateAdminService,
