@@ -1,332 +1,255 @@
-# HomiGo --- Home Service Booking & Management Platform
+# HomiGo
 
-```{=html}
-<p align="center">
-```
-`<strong>`{=html}One platform. Everyday home services. Simpler
-bookings.`</strong>`{=html}
-```{=html}
-</p>
-```
-```{=html}
-<p align="center">
-```
-A full-stack MERN application connecting customers with home-service
-providers, with dedicated tools for platform administrators.
-```{=html}
-</p>
-```
-```{=html}
-<p align="center">
-```
-`<a href="https://homi-go-amber.vercel.app/">`{=html}Live
-Application`</a>`{=html} ·
-`<a href="https://github.com/ranjan-hanra/HomiGo">`{=html}GitHub
-Repository`</a>`{=html}
-```{=html}
-</p>
-```
+**Your Home. Your Services. One Simple Platform.**
 
-------------------------------------------------------------------------
+HomiGo is a full-stack home service booking and management platform that connects customers with service professionals through one convenient web application.
 
-## Overview
+[![Live Demo](https://img.shields.io/badge/Live-Demo-00A991?style=for-the-badge)](https://homi-go-amber.vercel.app/)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/ranjan-hanra/HomiGo)
 
-**HomiGo** is a web-based home-service booking and management platform
-developed as a BCA college minor project. It brings common household
-services into one place and provides separate experiences for customers,
-service providers, and administrators.
+![React](https://img.shields.io/badge/React-Vite-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express.js-API-000000?style=flat-square&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Deployment](https://img.shields.io/badge/Deployment-Vercel%20%7C%20Render-635BFF?style=flat-square)
 
-Customers can explore services, create bookings, track booking progress,
-and submit reviews after a service is completed. Providers can manage
-availability and handle assigned work through a dedicated dashboard.
-Administrators can manage services, customers, providers, bookings, and
-provider applications.
+---
+
+## About HomiGo
+
+HomiGo was developed as a **BCA college minor project at Brainware University**.
+
+Finding dependable professionals for everyday household needs can be time-consuming. HomiGo brings services such as AC repair, cleaning, salon, electrical work, plumbing, painting, appliance repair, and pest control together in one organized platform.
+
+The application provides dedicated experiences for three types of users:
+
+| Customer | Service Provider | Administrator |
+|---|---|---|
+| Browse services and create bookings | Manage availability and assigned jobs | Manage services and users |
+| Track booking progress | Accept jobs and update job status | Review provider applications |
+| View booking history and submit reviews | View current and previous work | Monitor bookings and platform activity |
 
 ## Features
 
 ### Customer
 
--   Browse household services and service categories.
--   Search, filter, and sort services.
--   Register, log in, and manage account details.
--   Create bookings and view booking information and history.
--   Track booking status.
--   Submit a rating and review after a completed booking.
+- Browse available services and categories.
+- Search, filter, and sort service listings.
+- Register and log in securely.
+- Create bookings and view booking details.
+- Track booking progress and booking history.
+- Submit ratings and reviews after completed services.
 
 ### Service Provider
 
--   Sign in through the provider interface.
--   Manage availability.
--   Receive and handle eligible booking offers or assigned jobs.
--   Accept jobs and update service progress.
--   View current and previous work.
+- Dedicated provider authentication.
+- Manage availability status.
+- Receive and handle eligible booking offers or assigned jobs.
+- Accept jobs and update service progress.
+- View current and previous work.
 
 ### Administrator
 
--   View platform overview and dashboard statistics.
--   Add, update, activate, and manage services.
--   Manage customers and provider accounts.
--   Verify and manage providers.
--   Review provider applications.
--   Monitor booking records.
+- View dashboard statistics and platform overview.
+- Add, update, activate, and manage services.
+- Manage service categories through service records.
+- View and manage customer accounts.
+- Verify and manage service providers.
+- Review provider applications.
+- Monitor booking records.
 
 ### Booking and Review Workflow
 
--   Booking amount is calculated from service price multiplied by
-    selected quantity.
--   Booking statuses include **Pending**, **Accepted**, **In Progress**,
-    **Completed**, and **Cancelled**.
--   Provider assignment and job handling are managed through the booking
-    workflow.
--   OTP verification is used for service-start and completion checks in
-    the implemented workflow.
--   Customer reviews are associated with completed bookings and
-    contribute to service/provider ratings.
+- Booking amount is calculated as **service price multiplied by selected quantity**.
+- Booking statuses include `pending`, `accepted`, `in_progress`, `completed`, and `cancelled`.
+- Provider assignment and job handling follow the booking workflow.
+- OTP verification is used for service-start and completion checks in the implemented workflow.
+- Customer reviews are associated with completed bookings and contribute to service and provider ratings.
+
+---
 
 ## Technology Stack
 
-  Layer               Technologies
-  ------------------- ---------------------------------
-  Frontend            React.js, Vite, Bootstrap, CSS3
-  API communication   Axios
-  Backend             Node.js, Express.js
-  Database            MongoDB Atlas, Mongoose
-  Authentication      JWT, HTTP-only cookies, bcrypt
-  Media               Cloudinary
-  Frontend hosting    Vercel
-  Backend hosting     Render
+| Area | Technologies |
+|---|---|
+| Frontend | React.js, Vite, Bootstrap, CSS3, Axios |
+| Backend | Node.js, Express.js, REST APIs |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, HTTP-only cookies, bcrypt |
+| Image Storage | Cloudinary |
+| Deployment | Vercel (frontend), Render (backend) |
 
-## Architecture
+## Application Architecture
 
-``` text
-Customer / Provider / Admin
-            |
-            v
-     React + Vite Frontend
-            |
-        Axios requests
-            |
-            v
-      Express REST API
-            |
-         Mongoose
-            |
-            v
-       MongoDB Atlas
-
-      Cloudinary
-   (service image delivery)
+```mermaid
+flowchart TD
+    A[Customer / Provider / Admin] --> B[React + Vite Frontend]
+    B -->|Axios / HTTP requests| C[Node.js + Express REST API]
+    C --> D[Mongoose]
+    D --> E[(MongoDB Atlas)]
+    C --> F[Cloudinary]
+    F --> G[Service Images]
 ```
-
-The frontend and backend are deployed separately. The frontend
-communicates with the backend through API requests. MongoDB Atlas stores
-application data, while Cloudinary is used for service-image delivery.
 
 ## Live Deployment
 
--   **Frontend:** https://homi-go-amber.vercel.app/
--   **Backend base URL:** https://homigo-9bq2.onrender.com
--   **Repository:** https://github.com/ranjan-hanra/HomiGo
+- **Frontend:** [https://homi-go-amber.vercel.app/](https://homi-go-amber.vercel.app/)
+- **Backend:** [https://homigo-9bq2.onrender.com](https://homigo-9bq2.onrender.com)
+- **Database:** MongoDB Atlas
+- **Image storage:** Cloudinary
 
-> The hosted application depends on the availability and configuration
-> of its cloud services. For local development, configure your own
-> database and Cloudinary credentials.
+---
 
-------------------------------------------------------------------------
+## Run the Project Locally
 
-# Run HomiGo Locally
+### Prerequisites
 
-## 1. Prerequisites
+Install the following before starting:
 
-Install:
+- [Node.js](https://nodejs.org/) (LTS recommended)
+- npm
+- [Git](https://git-scm.com/)
+- A local MongoDB instance or [MongoDB Atlas](https://www.mongodb.com/atlas) database
+- A [Cloudinary](https://cloudinary.com/) account if you want to use image-upload functionality
 
--   **Node.js** (LTS version recommended)
--   **npm** (included with Node.js)
--   **Git**
--   **MongoDB** --- a local instance or MongoDB Atlas cluster
--   **Cloudinary account** --- required if you want to use image upload
-    functionality
+Check your installations:
 
-Check the installations:
-
-``` bash
+```bash
 node -v
 npm -v
 git --version
 ```
 
-## 2. Clone the repository
+### 1. Clone the Repository
 
-``` bash
+```bash
 git clone https://github.com/ranjan-hanra/HomiGo.git
 cd HomiGo
 ```
 
-The commands below assume the repository contains `frontend` and
-`backend` folders. If the actual folder names differ, use the
-corresponding names from the repository.
+### 2. Install Backend Dependencies
 
-## 3. Configure and run the backend
+Open a terminal and navigate to the backend directory:
 
-Open a terminal in the backend directory:
-
-``` bash
+```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file in the backend directory. Example configuration:
+Create a `.env` file in the backend directory. The following is an example template:
 
-``` env
+```env
 PORT=3002
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_long_random_secret
 
-# Cloudinary credentials (needed for image upload features)
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
-# Use the variable name expected by your backend CORS configuration
 CLIENT_URL=http://localhost:5173
 ```
 
-**Important:** The names above are example names. Check the backend
-source code for the exact `process.env` variable names used by your
-project. If your code expects a different name for the MongoDB URI, JWT
-secret, Cloudinary credentials, or frontend origin, use that exact name
-in `.env`.
+**Important:** The variable names above are examples. Check the backend source code for the exact `process.env` names used by your project and use those exact names in your `.env` file.
 
-For MongoDB Atlas, create a database user and allow your development IP
-address in the Atlas Network Access settings. Use the connection string
-supplied by Atlas.
+Start the backend using a script defined in the backend `package.json`. For example:
 
-Start the backend using a script defined in the backend `package.json`.
-For example, if a `dev` script exists:
-
-``` bash
+```bash
 npm run dev
 ```
 
-Or, if the project defines a `start` script:
+If your project does not define a `dev` script, use the appropriate script listed in `package.json`, such as:
 
-``` bash
+```bash
 npm start
 ```
 
 Keep the backend terminal running.
 
-## 4. Configure and run the frontend
+### 3. Install Frontend Dependencies
 
 Open a second terminal and navigate to the frontend directory:
 
-``` bash
+```bash
 cd frontend
 npm install
 ```
 
 Create a `.env` file in the frontend directory:
 
-``` env
+```env
 VITE_API_URL=http://localhost:3002
 ```
 
-`VITE_API_URL` must point to the local backend base URL. If your backend
-uses another port, update the value.
+If your backend uses a different port, update the URL accordingly.
 
-Start the Vite development server:
+Start the frontend:
 
-``` bash
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually:
+Open the local URL displayed in the terminal. Vite commonly uses:
 
-``` text
+```text
 http://localhost:5173
 ```
 
-## 5. Create a production frontend build
+> **Folder name note:** The commands above assume that the project directories are named `frontend` and `backend`. If your repository uses different names, navigate to the corresponding directories.
 
-From the frontend directory:
+### 4. Build for Production
 
-``` bash
+From the frontend directory, run:
+
+```bash
 npm run build
 ```
 
-To preview the build locally:
+To preview the production build:
 
-``` bash
+```bash
 npm run preview
 ```
 
-------------------------------------------------------------------------
+---
 
 ## Environment Variables
 
-This table is a setup guide. Verify the exact names in your source code
-before running the application.
+| Location | Variable | Purpose |
+|---|---|---|
+| Frontend | `VITE_API_URL` | Backend API base URL |
+| Backend | MongoDB URI variable | MongoDB connection string |
+| Backend | JWT secret variable | Token signing and verification |
+| Backend | Cloudinary variables | Image upload and delivery credentials |
+| Backend | Frontend-origin variable | Allowed frontend origin for CORS, if configured through an environment variable |
+| Backend | `PORT` | Express server port |
 
-### Frontend
+The backend variable names must match the names referenced in the source code.
 
-  Variable         Purpose                Local example
-  ---------------- ---------------------- -------------------------
-  `VITE_API_URL`   Backend API base URL   `http://localhost:3002`
+**Security reminder:** Variables prefixed with `VITE_` are exposed to the browser. Do not put private credentials, database passwords, API secrets, or JWT secrets in frontend environment variables.
 
-### Backend
+## Security
 
-  -----------------------------------------------------------------------
-  Variable                            Purpose
-  ----------------------------------- -----------------------------------
-  `PORT`                              Port used by the Express server
+- Passwords are hashed using bcrypt.
+- Authentication uses JWT with HTTP-only cookies.
+- Protected routes and role-based access control restrict sensitive operations.
+- CORS is configured to allow approved frontend origins.
+- Production cookies use secure settings.
+- Environment files and credentials should remain private.
 
-  MongoDB URI variable                Connection string for MongoDB
+Never commit `.env` files, database passwords, API keys, or JWT secrets to GitHub.
 
-  JWT secret variable                 Secret used to sign/verify
-                                      authentication tokens
+## Project Structure
 
-  Cloudinary variables                Cloudinary cloud name, API key and
-                                      API secret
+The following is a representative structure. Actual directory and file names may differ in the repository.
 
-  Frontend-origin variable            Allowed frontend origin for CORS,
-                                      if configured through environment
-                                      variables
-  -----------------------------------------------------------------------
-
-Do not put backend secrets in frontend environment variables. Vite
-variables prefixed with `VITE_` are exposed to the browser bundle.
-
-## Local Setup Notes
-
-1.  **Run both applications:** the backend API and frontend development
-    server must both be running.
-2.  **Database access:** ensure your MongoDB instance or Atlas cluster
-    is reachable.
-3.  **CORS and cookies:** configure the backend to allow
-    `http://localhost:5173` and credentials if the authentication flow
-    uses HTTP-only cookies. Use suitable local cookie settings;
-    production cookie settings may differ.
-4.  **Cloudinary:** provide valid credentials if image upload
-    functionality is enabled.
-5.  **Admin and provider access:** use accounts available in your
-    development database or follow the project's onboarding flow. A
-    fresh local database will not automatically contain production
-    accounts.
-6.  **Available scripts:** check each folder's `package.json` for the
-    exact commands supported by the project.
-
-## Suggested Project Structure
-
-The exact names may differ slightly in the repository:
-
-``` text
+```text
 HomiGo/
 ├── frontend/
 │   ├── public/
 │   ├── src/
 │   ├── .env
 │   └── package.json
-│
 ├── backend/
 │   ├── Controllers/
 │   ├── Middlewares/
@@ -335,59 +258,48 @@ HomiGo/
 │   ├── schemas/
 │   ├── .env
 │   └── package.json
-│
 └── README.md
 ```
 
-## Security
-
--   Never commit `.env` files, database credentials, API keys, JWT
-    secrets, or private tokens.
--   Keep `.env` files in `.gitignore`.
--   Use separate credentials for local development and production.
--   Do not expose backend secrets through `VITE_` variables.
--   Use secure cookie settings and HTTPS in production.
+---
 
 ## Future Scope
 
-Potential future enhancements include:
+Potential future improvements include:
 
--   Online payment gateway integration.
--   Real-time booking notifications.
--   Live provider location tracking.
--   A dedicated mobile application.
--   Additional reporting and analytics.
+- Online payment gateway integration.
+- Real-time booking notifications.
+- Live provider location tracking.
+- A dedicated mobile application.
+- Advanced analytics and reporting.
 
-These are future-scope ideas and should not be considered implemented
-features unless they have been added to the application.
+These are proposed enhancements and are not presented as existing features.
 
-## Project Information
+## Project Team
 
--   **Project:** HomiGo --- Home Service Booking & Management Platform
--   **Project Type:** BCA College Minor Project
--   **University:** Brainware University
--   **Repository:**
-    [ranjan-hanra/HomiGo](https://github.com/ranjan-hanra/HomiGo)
--   **Live Website:** [HomiGo](https://homi-go-amber.vercel.app/)
+**BCA (Hons.) — Brainware University**
 
-## Contributors
+| Team Member | Responsibility |
+|---|---|
+| Ranjan Hanra | Backend APIs, authentication, and dispatch |
+| Abhijit Jana | Frontend — Home and Support pages |
+| Soumadeep Naskar | Database, testing, and documentation |
+| Rana Mondal | Project team member |
+| Snighdha Biswas | Frontend — Provider and Admin interfaces |
+| Oilia Basu | Frontend — Service interface |
 
-  Name               Responsibility
-  ------------------ --------------------------------------------
-  Ranjan Hanra       Backend APIs, authentication and dispatch
-  Abhijit Jana       Frontend --- Home and Support pages
-  Soumadeep Naskar   Database, testing and documentation
-  Rana Mondal        Project team member
-  Snighdha Biswas    Frontend --- Provider and Admin interfaces
-  Oilia Basu         Frontend --- Service interface
+## Project Links
 
-------------------------------------------------------------------------
+- **Live Website:** [homi-go-amber.vercel.app](https://homi-go-amber.vercel.app/)
+- **GitHub Repository:** [github.com/ranjan-hanra/HomiGo](https://github.com/ranjan-hanra/HomiGo)
+- **Backend Service:** [homigo-9bq2.onrender.com](https://homigo-9bq2.onrender.com)
 
-```{=html}
-<p align="center">
-```
-`<strong>`{=html}HomiGo --- Making everyday home services easier to
-access and manage.`</strong>`{=html}
-```{=html}
-</p>
-```
+---
+
+<div align="center">
+
+**HomiGo — Making everyday home services easier to access and manage.**
+
+Built with dedication as a college minor project.
+
+</div>
